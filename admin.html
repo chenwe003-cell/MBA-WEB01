@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>知識達 MBA-Web01｜後台管理與 API 控制台</title>
+<link rel="stylesheet" href="/styles/ivy-theme.css">
+<style>
+  /* ===== 後台控制台頁面樣式（色彩統一走 ivy-theme.css 變數） ===== */
+  html { scroll-behavior: smooth; }
+  body { padding-bottom: 40px; }
+
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 22px 0 0;
+    display: grid;
+    gap: 18px;
+  }
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+  @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  section.panel {
+    background: var(--ivy-bg-white);
+    border: 1px solid var(--ivy-border);
+    border-radius: var(--ivy-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--ivy-shadow-sm);
+  }
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--ivy-border);
+    background: var(--ivy-bg-soft);
+  }
+  .panel-head h2 { font-size: var(--ivy-fs-lg); font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .panel-head .sub { font-size: var(--ivy-fs-xs); color: var(--ivy-muted); font-weight: 400; }
+  .panel-body { padding: 16px 18px; }
+
+  /* ---------- 控制項 ---------- */
+  button, .btn {
+    font-family: inherit;
+    font-size: var(--ivy-fs-sm);
+    font-weight: 600;
+    border-radius: var(--ivy-radius-sm);
+    border: 1px solid var(--ivy-border);
+    background: var(--ivy-bg-white);
+    color: var(--ivy-ink);
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+  button:hover:not(:disabled) { border-color: var(--ivy-teal); color: var(--ivy-teal); }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  button.primary {
+    background: var(--ivy-teal);
+    border-color: var(--ivy-teal);
+    color: #fff;
+    box-shadow: var(--ivy-shadow-sm);
+  }
+  button.primary:hover:not(:disabled) { background: var(--ivy-teal-hover); border-color: var(--ivy-teal-hover); color: #fff; }
+  button.ghost { background: transparent; }
+  button.sm { padding: 5px 10px; font-size: var(--ivy-fs-xs); border-radius: var(--ivy-radius-sm); }
+
+  input[type="text"], input[type="password"], select {
+    width: 100%;
+    font-family: inherit;
+    font-size: var(--ivy-fs-sm);
+    color: var(--ivy-ink);
+    background: var(--ivy-bg-white);
+    border: 1.5px solid var(--ivy-border);
+    border-radius: var(--ivy-radius);
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.16s, box-shadow 0.16s;
+  }
+  input[type="text"]:focus, input[type="password"]:focus, select:focus {
+    border-color: var(--ivy-teal);
+    box-shadow: 0 0 0 3px var(--ivy-teal-soft);
+  }
+  input::placeholder { color: #9AA5B1; }
+  label.field { display: block; margin-bottom: 14px; }
+  label.field > span.label-text {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: var(--ivy-fs-xs);
+    color: var(--ivy-muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .field-hint { font-size: var(--ivy-fs-xs); color: var(--ivy-muted); margin-top: 5px; }
+  .input-row { display: flex; gap: 8px; align-items: stretch; }
+  .input-row input { flex: 1; }
+  .checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 13px;
+    border: 1px solid var(--ivy-border);
+    border-radius: var(--ivy-radius);
+    background: var(--ivy-bg-soft);
+    margin-bottom: 16px;
+  }
+  .checkbox-row input[type="checkbox"] { width: 16px; height: 16px; margin-top: 3px; accent-color: var(--ivy-teal); cursor: pointer; }
+  .checkbox-row .ct { font-size: var(--ivy-fs-sm); font-weight: 600; }
+  .checkbox-row .cd { font-size: var(--ivy-fs-xs); color: var(--ivy-muted); }
+
+  /* ---------- 燈號 ---------- */
+  .dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+    background: var(--ivy-muted);
+  }
+  .dot.ok { background: #22C55E; box-shadow: 0 0 0 3px #DCFCE7; animation: pulse 2.4s infinite; }
+  .dot.warn { background: #F59E0B; box-shadow: 0 0 0 3px #FEF3C7; }
+  .dot.err { background: var(--ivy-price); box-shadow: 0 0 0 3px #FEE2E2; }
+  .dot.idle { background: var(--ivy-muted); }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: var(--ivy-radius-pill);
+    font-size: var(--ivy-fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+  }
+  .chip.ok { background: #D1FAE5; color: #065F46; border-color: #A7F3D0; }
+  .chip.warn { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+  .chip.err { background: #FEE2E2; color: #991B1B; border-color: #FECACA; }
+  .chip.neutral { background: var(--ivy-bg-band); color: var(--ivy-muted); border-color: var(--ivy-border); }
+
+  /* ---------- 健康檢查卡 ---------- */
+  .health-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .health-card {
+    border: 1px solid var(--ivy-border);
+    border-radius: var(--ivy-radius);
+    padding: 13px 14px;
+    background: var(--ivy-bg-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-height: 104px;
+  }
+  .health-card .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .health-card .hc-name { font-size: var(--ivy-fs-sm); font-weight: 700; color: var(--ivy-ink); word-break: break-all; }
+  .health-card .hc-meta { font-size: var(--ivy-fs-xs); color: var(--ivy-muted); font-family: var(--ivy-font-num); }
+  .health-card .hc-time { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .health-card .hc-time small { font-size: var(--ivy-fs-xs); font-weight: 500; color: var(--ivy-muted); margin-left: 3px; }
+  .health-card.is-err { border-color: #FECACA; }
+  .health-card.is-warn { border-color: #FDE68A; }
+
+  /* ---------- 憑證狀態 ---------- */
+  .status-list { display: grid; gap: 9px; margin-bottom: 4px; }
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--ivy-border);
+    border-radius: var(--ivy-radius);
+    background: var(--ivy-bg-soft);
+    font-size: var(--ivy-fs-sm);
+  }
+  .status-row .k { color: var(--ivy-muted); font-weight: 600; }
+  .status-row .v { font-family: var(--ivy-font-num); font-size: var(--ivy-fs-xs); color: var(--ivy-ink); word-break: break-all; text-align: right; }
+
+  /* ---------- AI 模型池 ---------- */
+  .ai-pool {
+    margin: 12px 0 4px;
+    border: 1px solid var(--ivy-border);
+    border-radius: var(--ivy-radius);
+    background: var(--ivy-bg-soft);
+    padding: 10px 12px;
+  }
+  .ai-pool[hidden] { display: none; }
+  .ai-pool-title { font-size: var(--ivy-fs-xs); font-weight: 700; color: var(--ivy-teal-ink); margin-bottom: 8px; }
+  .ai-pool-list { display: grid; gap: 6px; }
+  .ai-pool-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--ivy-fs-xs);
+    padding: 6px 8px;
+    border-radius: var(--ivy-radius-sm);
+    background: #fff;
+    border: 1px solid var(--ivy-border);
+  }
+  .ai-pool-row .m-name { font-family: var(--ivy-font-num); font-weight: 700; color: var(--ivy-ink); flex: 1; word-break: break-all; }
+  .ai-pool-row .m-usage { color: var(--ivy-muted); font-size: 10px; white-space: nowrap; }
+  .ai-pool-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .ai-pool-dot.ready { background: #22C55E; }
+  .ai-pool-dot.cooldown { background: #F59E0B; }
+  .ai-pool-dot.limited { background: #EF4444; }
+  .ai-pool-dot.unknown { background: #CBD5E1; }
+  .ai-pool-state { font-size: 10px; font-weight: 700; white-space: nowrap; }
+  .ai-pool-state.ready { color: #15803D; }
+  .ai-pool-state.cooldown { color: #B45309; }
+  .ai-pool-state.limited { color: #B91C1C; }
+  .ai-pool-state.unknown { color: var(--ivy-muted); }
+  .ai-pool-provider {
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: var(--ivy-radius-pill);
+    flex: none;
+  }
+  .ai-pool-provider.google { background: var(--ivy-teal-soft); color: var(--ivy-teal-ink); }
+  .ai-pool-provider.nvidia { background: #E8EDFF; color: #4A5FD0; }
+
+  /* ---------- API 測試台 ---------- */
+  .test-controls { display: grid; gap: 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--ivy-border); border-radius: var(--ivy-radius-sm); overflow: hidden; }
+  .seg button {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ivy-muted);
+    padding: 7px 13px;
+    font-size: var(--ivy-fs-xs);
+  }
+  .seg button.active { background: var(--ivy-teal-soft); color: var(--ivy-teal-ink); font-weight: 700; }
+  .quick-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .quick-tags button { font-size: var(--ivy-fs-xs); padding: 5px 11px; border-radius: var(--ivy-radius-pill); }
+  .json-view {
+    background: #0F172A;
+    border: 1px solid var(--ivy-border);
+    border-radius: var(--ivy-radius);
+    padding: 13px 14px;
+    min-height: 300px;
+    max-height: 520px;
+    overflow: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #A5F3FC;
+    margin: 0;
+  }
+  .json-view .json-muted { color: #64748B; font-style: italic; }
+  .resp-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--ivy-border);
+    border-radius: var(--ivy-radius-sm);
+    background: var(--ivy-bg-soft);
+    font-size: var(--ivy-fs-xs);
+    margin-bottom: 10px;
+  }
+  .resp-bar .mono { font-family: var(--ivy-font-num); font-size: var(--ivy-fs-xs); color: var(--ivy-muted); word-break: break-all; }
+  .resp-bar .grow { flex: 1; min-width: 140px; }
+
+  /* ---------- 表格 ---------- */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--ivy-fs-sm); }
+  thead th {
+    text-align: left;
+    font-size: var(--ivy-fs-xs);
+    letter-spacing: 0.06em;
+    color: var(--ivy-muted);
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--ivy-border);
+    white-space: nowrap;
+    background: var(--ivy-bg-band);
+  }
+  tbody td { padding: 9px 12px; border-bottom: 1px solid var(--ivy-border); vertical-align: middle; }
+  tbody tr:hover { background: var(--ivy-bg-soft); }
+  tbody tr:last-child td { border-bottom: none; }
+  .rank { font-family: var(--ivy-font-num); color: var(--ivy-muted); width: 42px; }
+  .t-name { font-weight: 700; }
+  .t-sub { font-size: var(--ivy-fs-xs); color: var(--ivy-muted); }
+  .bar-wrap { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+  .bar { height: 7px; border-radius: 999px; background: var(--ivy-gradient); min-width: 4px; }
+  .bar-num { font-family: var(--ivy-font-num); font-size: var(--ivy-fs-xs); color: var(--ivy-muted); }
+  .tag {
+    display: inline-block;
+    padding: 1px 8px;
+    margin: 1px 4px 1px 0;
+    border-radius: var(--ivy-radius-pill);
+    font-size: var(--ivy-fs-xs);
+    background: var(--ivy-teal-soft);
+    color: var(--ivy-teal-ink);
+    border: 1px solid #B2E8E6;
+    white-space: nowrap;
+  }
+  .totals { display: flex; flex-wrap: wrap; gap: 18px; padding: 12px 18px; border-top: 1px solid var(--ivy-border); font-size: var(--ivy-fs-sm); color: var(--ivy-muted); }
+  .totals strong { color: var(--ivy-ink); font-size: var(--ivy-fs-lg); margin-right: 3px; }
+
+  /* ---------- 提示 ---------- */
+  .notice {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 11px 13px;
+    border-radius: var(--ivy-radius);
+    font-size: var(--ivy-fs-sm);
+    border: 1px solid;
+    margin-bottom: 14px;
+  }
+  .notice.info { background: var(--ivy-teal-soft); border-color: #B2E8E6; color: var(--ivy-teal-ink); }
+  .notice.warn { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+  .notice.err { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+  .notice.ok { background: #F0FDF4; border-color: #BBF7D0; color: #166534; }
+  .notice[hidden] { display: none; }
+
+  footer.page-foot {
+    max-width: 1280px;
+    margin: 26px auto 0;
+    padding: 0 16px;
+    font-size: var(--ivy-fs-xs);
+    color: var(--ivy-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  footer.page-foot code { font-family: var(--ivy-font-num); color: var(--ivy-ink-soft); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- 頂部公告列 -->
+<div class="ivy-promo-bar" id="promo-bar">
+  <span class="ivy-promo-text">📚 收錄 28 本公職／證照名師用書・21 位合作老師，LINE Bot 同步找書</span>
+  <button type="button" class="ivy-promo-close" id="promo-close" aria-label="關閉公告">×</button>
+</div>
+
+<!-- 純白電商頁首 -->
+<header class="ivy-header">
+  <div class="ivy-header-inner">
+    <a class="ivy-logo" href="/">知識達<small>DEPEND ON TEACHER BOOKS</small></a>
+    <div class="ivy-header-actions">
+      <a class="ivy-circle-btn gold" href="/admin" aria-current="page">
+        <span class="ivy-circle" aria-hidden="true">⚙️</span>
+        <span class="ivy-circle-label">後台管理</span>
+      </a>
+      <a class="ivy-circle-btn blue" href="/line-simulator.html">
+        <span class="ivy-circle" aria-hidden="true">💬</span>
+        <span class="ivy-circle-label">LINE 模擬器</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- 單行主導覽列 -->
+<nav class="ivy-nav" aria-label="主要導覽">
+  <div class="ivy-nav-inner">
+    <a class="ivy-nav-item" href="/">全部書目</a>
+    <a class="ivy-nav-item active" href="/admin" aria-current="page">後台管理<span class="ivy-nav-pill">ADMIN</span></a>
+    <a class="ivy-nav-item" href="/line-simulator.html">LINE 模擬器</a>
+  </div>
+</nav>
+
+<main>
+  <!-- 系統健康 -->
+  <section class="panel" aria-labelledby="health-title">
+    <div class="panel-head">
+      <h2 id="health-title">🩺 全端點即時健康燈號 <span class="sub" id="health-summary">尚未檢測</span></h2>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <label class="sr-only" for="auto-refresh">自動更新</label>
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)">
+          <input type="checkbox" id="auto-refresh" checked style="accent-color:var(--line);width:14px;height:14px">
+          每 15 秒自動更新
+        </label>
+        <button type="button" id="refresh-health" class="sm">↻ 立即檢測</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="health-grid" id="health-grid"></div>
+      <p class="field-hint" id="health-updated">—</p>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <!-- 憑證設定 -->
+    <section class="panel" aria-labelledby="config-title">
+      <div class="panel-head">
+        <h2 id="config-title">🔐 LINE Messaging API 憑證設定 <span class="sub">免手動改檔</span></h2>
+        <button type="button" id="reload-status" class="sm ghost">↻ 重新讀取</button>
+      </div>
+      <div class="panel-body">
+        <div class="notice info" id="admin-api-notice" hidden></div>
+
+        <div class="status-list" id="status-list">
+          <div class="status-row"><span class="k">Channel Secret</span><span class="v" id="st-secret">—</span></div>
+          <div class="status-row"><span class="k">Channel Access Token</span><span class="v" id="st-token">—</span></div>
+          <div class="status-row"><span class="k">回覆模式</span><span class="v" id="st-mode">—</span></div>
+          <div class="status-row"><span class="k">管理 API</span><span class="v" id="st-admin">—</span></div>
+        </div>
+
+        <form id="config-form" style="margin-top:16px" autocomplete="off">
+          <label class="field">
+            <span class="label-text">Channel Secret
+              <button type="button" class="sm ghost" data-toggle-target="secret-input">顯示</button>
+            </span>
+            <input type="password" id="secret-input" placeholder="留空表示不變更" autocomplete="new-password" spellcheck="false">
+            <div class="field-hint">LINE Developers Console → Basic settings → Channel secret</div>
+          </label>
+
+          <label class="field">
+            <span class="label-text">Channel Access Token
+              <button type="button" class="sm ghost" data-toggle-target="token-input">顯示</button>
+            </span>
+            <input type="password" id="token-input" placeholder="留空表示不變更" autocomplete="new-password" spellcheck="false">
+            <div class="field-hint">Messaging API 設定 → Channel access token (long-lived) → Issue</div>
+          </label>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="dryrun-input">
+            <div>
+              <div class="ct">Dry-Run 模式</div>
+              <div class="cd">開啟時只建立回覆內容、不實際呼叫 LINE Reply API（本機測試建議開啟）。</div>
+            </div>
+          </div>
+
+          <div class="input-row">
+            <button type="submit" class="primary" id="save-config" style="flex:1">💾 儲存並即時套用</button>
+            <button type="reset" class="ghost" id="reset-config">清除</button>
+          </div>
+          <p class="field-hint">送出後由管理 API 寫入 <code>.env</code> 並更新記憶體設定，無需重啟服務。基於安全，表單不會回填既有憑證。</p>
+        </form>
+
+        <div class="notice" id="config-notice" hidden></div>
+      </div>
+    </section>
+
+    <!-- AI 智能客服設定 -->
+    <section class="panel" aria-labelledby="ai-title">
+      <div class="panel-head">
+        <h2 id="ai-title">🤖 AI 智能客服設定（LLM Function Calling） <span class="sub">Gemini / OpenAI 相容</span></h2>
+        <button type="button" id="reload-ai-status" class="sm ghost">↻ 重新讀取</button>
+      </div>
+      <div class="panel-body">
+        <div class="notice info" id="ai-api-notice" hidden></div>
+
+        <div class="status-list" id="ai-status-list">
+          <div class="status-row"><span class="k">AI 客服</span><span class="v" id="st-ai">—</span></div>
+          <div class="status-row"><span class="k">Provider</span><span class="v" id="st-ai-provider">—</span></div>
+          <div class="status-row"><span class="k">Model</span><span class="v" id="st-ai-model">—</span></div>
+          <div class="status-row"><span class="k">API Key</span><span class="v" id="st-ai-key">—</span></div>
+          <div class="status-row"><span class="k">NVIDIA 備援 Key</span><span class="v" id="st-ai-nvidia">—</span></div>
+          <div class="status-row"><span class="k">Base URL</span><span class="v" id="st-ai-baseurl">—</span></div>
+        </div>
+
+        <div class="ai-pool" id="ai-pool" hidden>
+          <div class="ai-pool-title">⚡ 模型池（Google 6 → NVIDIA 3 自動備援）</div>
+          <div class="ai-pool-list" id="ai-pool-list"></div>
+        </div>
+
+        <form id="ai-config-form" style="margin-top:16px" autocomplete="off">
+          <div class="input-row" style="gap:12px;flex-wrap:wrap">
+            <label class="field" style="flex:1;min-width:160px">
+              <span class="label-text">LLM Provider</span>
+              <select id="llm-provider-input">
+                <option value="gemini">Gemini（Google）</option>
+                <option value="openai">OpenAI 相容端點</option>
+              </select>
+            </label>
+            <label class="field" style="flex:2;min-width:220px">
+              <span class="label-text">LLM Model</span>
+              <input type="text" id="llm-model-input" placeholder="auto（6 模型免費配額自動切換）" autocomplete="off" spellcheck="false">
+              <div class="field-hint">填 <code>auto</code> 依序嘗試 gemma-4-26b-a4b-it → gemma-4-31b-it → gemini-3.5-flash-lite → gemini-3.1-flash-lite → gemini-3.8-flash → gemini-4-hydrogen；指定單一模型可關閉切換。</div>
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="label-text">LLM API Key
+              <button type="button" class="sm ghost" data-toggle-target="llm-key-input">顯示</button>
+            </span>
+            <input type="password" id="llm-key-input" placeholder="留空表示不變更（亦相容 GEMINI_API_KEY）" autocomplete="new-password" spellcheck="false">
+            <div class="field-hint">Gemini API Key 可至 Google AI Studio 申請；OpenAI 相容端點請搭配下方 Base URL。</div>
+          </label>
+
+          <label class="field">
+            <span class="label-text">NVIDIA 備援 API Key
+              <button type="button" class="sm ghost" data-toggle-target="llm-nvidia-key-input">顯示</button>
+            </span>
+            <input type="password" id="llm-nvidia-key-input" placeholder="留空表示不變更（NVIDIA NIM 備援）" autocomplete="new-password" spellcheck="false">
+            <div class="field-hint">選填：Google 6 模型免費配額耗盡時自動切換至 NVIDIA NIM 3 模型；亦相容 NVIDIA_API_KEY／LLM_Nvidia_KEY。</div>
+          </label>
+
+          <label class="field">
+            <span class="label-text">LLM Base URL（選填）</span>
+            <input type="text" id="llm-baseurl-input" placeholder="僅 OpenAI 相容端點需要，例如 http://localhost:11434/v1" autocomplete="off" spellcheck="false">
+            <div class="field-hint">Gemini 供應商請留空；此欄位僅在 Provider 為 OpenAI 相容時使用。</div>
+          </label>
+
+          <div class="input-row">
+            <button type="submit" class="primary" id="save-ai-config" style="flex:1">💾 儲存 AI 設定</button>
+            <button type="reset" class="ghost" id="reset-ai-config">清除</button>
+          </div>
+          <p class="field-hint">API Key 僅保存在伺服器 <code>.env</code>，頁面絕不回填明文；未設定 Key 時 AI 對話會自動降級為關鍵字快速通道。</p>
+        </form>
+
+        <div class="notice" id="ai-config-notice" hidden></div>
+      </div>
+    </section>
+
+    <!-- LINE Webhook 學員實際聊天紀錄 -->
+    <section class="panel" aria-labelledby="chatlog-title">
+      <div class="panel-head">
+        <h2 id="chatlog-title">💬 LINE Webhook 學員實際聊天紀錄 <span class="sub" id="chatlog-summary">載入中…</span></h2>
+        <div class="input-row" style="gap:8px;flex-wrap:wrap">
+          <button type="button" id="chatlog-refresh" class="sm ghost">↻ 立即更新</button>
+          <button type="button" id="chatlog-clear" class="sm ghost">🗑 清空紀錄</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="input-row" style="gap:10px;flex-wrap:wrap;align-items:center">
+          <label class="field" style="flex:0 1 220px">
+            <span class="label-text">來源</span>
+            <select id="chatlog-source">
+              <option value="webhook" selected>僅看真實 LINE 學員 (webhook)</option>
+              <option value="all">全部含模擬器</option>
+            </select>
+          </label>
+          <label class="field" style="flex:1;min-width:200px">
+            <span class="label-text">關鍵字搜尋</span>
+            <input type="text" id="chatlog-q" placeholder="學員 ID／提問／回覆內容…" autocomplete="off">
+          </label>
+          <label class="checkbox-row" style="flex:0 0 auto;padding:0;border:none">
+            <input type="checkbox" id="chatlog-auto">
+            <div><div class="ct" style="font-size:12px">10 秒自動更新</div></div>
+          </label>
+        </div>
+
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">時間</th>
+                <th scope="col">學員 ID</th>
+                <th scope="col">提問內容</th>
+                <th scope="col">路由 / 模型</th>
+                <th scope="col">呼叫工具</th>
+                <th scope="col">推薦書目</th>
+                <th scope="col">回覆預覽</th>
+                <th scope="col">耗時</th>
+                <th scope="col">送達</th>
+              </tr>
+            </thead>
+            <tbody id="chatlog-body">
+              <tr><td colspan="9" style="color:var(--muted)">載入中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="field-hint" style="margin-top:8px">紀錄由伺服器端 <code>src/chatLog.mjs</code> 保存於記憶體（重啟即清空）；學員 ID 已遮罩顯示，所有文字經 <code>esc()</code> 跳脫防 Stored XSS。</p>
+      </div>
+    </section>
+
+    <!-- API 測試台 -->
+    <section class="panel" aria-labelledby="bench-title">
+      <div class="panel-head">
+        <h2 id="bench-title">🧪 API 即時測試台 <span class="sub">送出並檢視 JSON</span></h2>
+        <div class="seg" id="endpoint-seg" role="tablist" aria-label="選擇端點">
+          <button type="button" data-endpoint="books" class="active" role="tab" aria-selected="true">/api/books</button>
+          <button type="button" data-endpoint="simulate" role="tab" aria-selected="false">/api/line/simulate</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="test-controls">
+          <div id="books-fields">
+            <label class="field" style="margin-bottom:10px">
+              <span class="label-text">查詢參數 q（老師／類別／書名／品號）</span>
+              <input type="text" id="books-query" placeholder="例如：高維奇、高普考、68MG100102（留空＝全部）">
+            </label>
+            <div class="quick-tags" id="books-quick"></div>
+          </div>
+
+          <div id="simulate-fields" hidden>
+            <div class="seg" id="sim-mode-seg" style="margin-bottom:10px" role="tablist" aria-label="模擬事件類型">
+              <button type="button" data-mode="text" class="active" role="tab" aria-selected="true">文字訊息</button>
+              <button type="button" data-mode="follow" role="tab" aria-selected="false">follow 事件</button>
+              <button type="button" data-mode="postback" role="tab" aria-selected="false">postback</button>
+            </div>
+            <label class="field" style="margin-bottom:10px" id="sim-input-wrap">
+              <span class="label-text" id="sim-input-label">訊息文字</span>
+              <input type="text" id="sim-input" placeholder="例如：高維奇">
+            </label>
+            <div class="quick-tags" id="sim-quick"></div>
+          </div>
+
+          <div class="input-row">
+            <button type="button" class="primary" id="run-test" style="flex:1">▶ 送出請求</button>
+            <button type="button" class="ghost" id="copy-json">複製 JSON</button>
+          </div>
+        </div>
+
+        <div class="resp-bar" style="margin-top:14px">
+          <span class="chip neutral" id="resp-status">待送出</span>
+          <span class="mono grow" id="resp-url">—</span>
+          <span class="mono" id="resp-time">—</span>
+        </div>
+        <pre class="json-view" id="json-view"><span class="json-muted">尚未送出請求 — 選擇端點後按「送出請求」</span></pre>
+      </div>
+    </section>
+  </div>
+
+  <!-- 師資統計 -->
+  <section class="panel" aria-labelledby="teacher-title">
+    <div class="panel-head">
+      <h2 id="teacher-title">👩‍🏫 師資統計表 <span class="sub" id="teacher-summary">載入中…</span></h2>
+      <button type="button" id="reload-teachers" class="sm ghost">↻ 重新載入</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">師資</th>
+            <th scope="col">著作數</th>
+            <th scope="col">考試類別</th>
+            <th scope="col">代表著作</th>
+          </tr>
+        </thead>
+        <tbody id="teacher-body">
+          <tr><td colspan="5" style="color:var(--muted)">載入中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="totals">
+      <span><strong id="tot-teachers">—</strong>位師資</span>
+      <span><strong id="tot-books">—</strong>本著作</span>
+      <span><strong id="tot-exams">—</strong>種考試類別</span>
+      <span style="margin-left:auto">資料來源：<code>/api/books</code></span>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot">
+  <span>MBA-Web01 後台管理與 API 控制台・零外部套件</span>
+  <span>管理 API 僅限本機存取：<code>GET /api/admin/status</code>・<code>POST /api/admin/config</code></span>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* 公告列關閉 */
+  var promoClose = document.getElementById('promo-close');
+  if (promoClose) {
+    promoClose.addEventListener('click', function () {
+      var bar = document.getElementById('promo-bar');
+      if (bar) bar.style.display = 'none';
+    });
+  }
+
+  /* ================================================================
+   * 共用工具
+   * ================================================================ */
+
+  /** 嚴格 HTML escape：所有動態字串進入 innerHTML 前必經此函式 */
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function fmtMs(ms) {
+    if (ms == null || !isFinite(ms)) return '—';
+    if (ms < 1000) return Math.round(ms) + ' ms';
+    return (ms / 1000).toFixed(2) + ' s';
+  }
+
+  function nowClock() {
+    var d = new Date();
+    function p(n) { return String(n).padStart(2, '0'); }
+    return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+
+  function pretty(value) {
+    try { return JSON.stringify(value, null, 2); }
+    catch (e) { return String(value); }
+  }
+
+  /** 帶逾時的 fetch，回傳 { ok, status, ms, data, text, error, timeout } */
+  function timedFetch(url, options, timeoutMs) {
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, timeoutMs || 8000);
+    var started = (window.performance && performance.now) ? performance.now() : Date.now();
+
+    var init = Object.assign({}, options || {}, { signal: controller.signal, cache: 'no-store' });
+
+    return fetch(url, init)
+      .then(function (res) {
+        return res.text().then(function (text) {
+          var elapsed = ((window.performance && performance.now) ? performance.now() : Date.now()) - started;
+          var data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+          return {
+            ok: res.ok,
+            status: res.status,
+            ms: elapsed,
+            data: data,
+            text: text,
+            contentType: res.headers.get('content-type') || ''
+          };
+        });
+      })
+      .catch(function (err) {
+        var elapsed = ((window.performance && performance.now) ? performance.now() : Date.now()) - started;
+        var aborted = err && (err.name === 'AbortError' || err.name === 'TimeoutError');
+        return {
+          ok: false,
+          status: 0,
+          ms: elapsed,
+          data: null,
+          text: '',
+          error: aborted ? '請求逾時（' + Math.round(timeoutMs || 8000) + ' ms）' : String((err && err.message) || err),
+          timeout: aborted
+        };
+      })
+      .finally(function () { clearTimeout(timer); });
+  }
+
+  /* ================================================================
+   * 1. 全端點健康燈號
+   * ================================================================ */
+
+  var HEALTH_TARGETS = [
+    { id: 'front', name: '前台找書', path: '/', expect: 'html' },
+    { id: 'simulator', name: 'LINE 模擬器', path: '/line-simulator.html', expect: 'html' },
+    { id: 'health', name: '健康檢查', path: '/api/health', expect: 'json' },
+    { id: 'books', name: '書目 API', path: '/api/books', expect: 'json' }
+  ];
+
+  var healthGrid = document.getElementById('health-grid');
+  var healthSummary = document.getElementById('health-summary');
+  var healthUpdated = document.getElementById('health-updated');
+  var globalDot = document.getElementById('global-dot');
+  var globalText = document.getElementById('global-text');
+  var autoRefreshEl = document.getElementById('auto-refresh');
+  var healthTimer = null;
+
+  function healthCardHtml(target) {
+    return '' +
+      '<article class="health-card" id="hc-' + esc(target.id) + '">' +
+        '<div class="hc-top">' +
+          '<span class="hc-name">' + esc(target.name) + '</span>' +
+          '<span class="dot idle" id="hd-' + esc(target.id) + '" aria-hidden="true"></span>' +
+        '</div>' +
+        '<div class="hc-time" id="ht-' + esc(target.id) + '">—<small></small></div>' +
+        '<div class="hc-meta" id="hm-' + esc(target.id) + '">' + esc(target.path) + '</div>' +
+      '</article>';
+  }
+
+  function renderHealthShell() {
+    healthGrid.innerHTML = HEALTH_TARGETS.map(healthCardHtml).join('');
+  }
+
+  function paintHealth(target, result, extra) {
+    var card = document.getElementById('hc-' + target.id);
+    var dot = document.getElementById('hd-' + target.id);
+    var timeEl = document.getElementById('ht-' + target.id);
+    var metaEl = document.getElementById('hm-' + target.id);
+    if (!card || !dot || !timeEl || !metaEl) return;
+
+    var level = 'err';
+    if (result.ok && result.status >= 200 && result.status < 400) level = 'ok';
+    else if (result.status >= 400 && result.status < 500) level = 'warn';
+
+    dot.className = 'dot ' + level;
+    card.className = 'health-card' + (level === 'err' ? ' is-err' : level === 'warn' ? ' is-warn' : '');
+    timeEl.innerHTML = esc(fmtMs(result.ms)) + '<small>' + (result.status ? 'HTTP ' + esc(result.status) : '無回應') + '</small>';
+    metaEl.textContent = target.path + (extra ? ' · ' + extra : '');
+    return level;
+  }
+
+  function pingAll() {
+    var btn = document.getElementById('refresh-health');
+    if (btn) btn.disabled = true;
+
+    var jobs = HEALTH_TARGETS.map(function (target) {
+      return timedFetch(target.path, { method: 'GET' }, 8000).then(function (result) {
+        var extra = '';
+        if (target.id === 'health' && result.data && result.data.ok) {
+          extra = '書 ' + (result.data.bookCount != null ? result.data.bookCount : '?') +
+                  ' / 師 ' + (result.data.teacherCount != null ? result.data.teacherCount : '?') +
+                  ' / ' + (result.data.dryRun ? 'dry-run' : 'live');
+        } else if (target.id === 'books' && result.data && result.data.ok) {
+          extra = '共 ' + (result.data.total != null ? result.data.total : '?') + ' 筆';
+        } else if (target.expect === 'html' && result.ok) {
+          extra = 'HTML ' + Math.round((result.text || '').length / 1024) + ' KB';
+        } else if (!result.ok) {
+          extra = result.error || 'HTTP ' + result.status;
+        }
+        return { target: target, result: result, extra: extra, level: paintHealth(target, result, extra) };
+      });
+    });
+
+    Promise.all(jobs).then(function (rows) {
+      var okCount = rows.filter(function (r) { return r.level === 'ok'; }).length;
+      var errCount = rows.filter(function (r) { return r.level === 'err'; }).length;
+      var allOk = okCount === rows.length;
+
+      healthSummary.innerHTML = '<span class="chip ' + (allOk ? 'ok' : errCount ? 'err' : 'warn') + '">' +
+        esc(okCount + ' / ' + rows.length + ' 正常') + '</span>';
+      globalDot.className = 'dot ' + (allOk ? 'ok' : errCount ? 'err' : 'warn');
+      globalText.textContent = allOk ? '全部正常' : (errCount ? errCount + ' 項異常' : '部分異常');
+      healthUpdated.textContent = '最後檢測：' + nowClock();
+    }).finally(function () {
+      if (btn) btn.disabled = false;
+    });
+  }
+
+  function scheduleHealth() {
+    if (healthTimer) { clearInterval(healthTimer); healthTimer = null; }
+    if (autoRefreshEl && autoRefreshEl.checked) {
+      healthTimer = setInterval(pingAll, 15000);
+    }
+  }
+
+  /* ================================================================
+   * 2. LINE 憑證設定
+   * ================================================================ */
+
+  var statusList = {
+    secret: document.getElementById('st-secret'),
+    token: document.getElementById('st-token'),
+    mode: document.getElementById('st-mode'),
+    admin: document.getElementById('st-admin')
+  };
+  var adminNotice = document.getElementById('admin-api-notice');
+  var configNotice = document.getElementById('config-notice');
+  var secretInput = document.getElementById('secret-input');
+  var tokenInput = document.getElementById('token-input');
+  var dryRunInput = document.getElementById('dryrun-input');
+  var adminAvailable = false;
+
+  var aiStatus = {
+    ai: document.getElementById('st-ai'),
+    provider: document.getElementById('st-ai-provider'),
+    model: document.getElementById('st-ai-model'),
+    key: document.getElementById('st-ai-key'),
+    nvidia: document.getElementById('st-ai-nvidia'),
+    baseUrl: document.getElementById('st-ai-baseurl')
+  };
+  var aiNotice = document.getElementById('ai-api-notice');
+  var aiConfigNotice = document.getElementById('ai-config-notice');
+  var providerInput = document.getElementById('llm-provider-input');
+  var modelInput = document.getElementById('llm-model-input');
+  var keyInput = document.getElementById('llm-key-input');
+  var nvidiaKeyInput = document.getElementById('llm-nvidia-key-input');
+  var baseUrlInput = document.getElementById('llm-baseurl-input');
+
+  function showNotice(el, kind, html) {
+    if (!el) return;
+    el.className = 'notice ' + kind;
+    el.innerHTML = html;
+    el.hidden = false;
+  }
+
+  function hideNotice(el) {
+    if (el) el.hidden = true;
+  }
+
+  function chip(kind, text) {
+    return '<span class="chip ' + kind + '">' + esc(text) + '</span>';
+  }
+
+  function applyAdminStatus(data) {
+    var src = (data && data.status && typeof data.status === 'object') ? data.status : (data || {});
+    var lineCfg = src.lineConfigured || (data && data.lineConfigured) || {};
+    var hasSecret = src.hasSecret != null ? src.hasSecret : lineCfg.hasSecret;
+    var hasToken = src.hasAccessToken != null ? src.hasAccessToken : lineCfg.hasAccessToken;
+    var dryRun = src.dryRun;
+
+    statusList.secret.innerHTML = hasSecret ? chip('ok', '已設定') : chip('warn', '未設定');
+    statusList.token.innerHTML = hasToken ? chip('ok', '已設定') : chip('warn', '未設定');
+    statusList.mode.innerHTML = dryRun === true
+      ? chip('warn', 'Dry-Run（不實際回覆）')
+      : dryRun === false
+        ? chip('ok', 'Live（實際呼叫 LINE API）')
+        : chip('neutral', '未知');
+
+    if (dryRun === true || dryRun === false) dryRunInput.checked = dryRun === true;
+
+    var envPath = src.envPath || src.envFile;
+    var updated = src.updatedAt || src.writtenAt;
+    statusList.admin.innerHTML = chip('ok', '可用') +
+      (envPath ? ' <span style="color:var(--muted);font-size:11px">' + esc(envPath) + '</span>' : '') +
+      (updated ? ' <span style="color:var(--muted);font-size:11px">' + esc(updated) + '</span>' : '');
+
+    applyAiStatus(src);
+  }
+
+  function applyAiStatus(src) {
+    var ai = src.aiConfigured || {};
+    if (!aiStatus.ai) return;
+    var enabled = ai.enabled === true || ai.hasApiKey === true;
+    aiStatus.ai.innerHTML = enabled
+      ? chip('ok', '已啟用')
+      : chip('warn', '未設定 Key（降級為快速通道）');
+    aiStatus.provider.innerHTML = ai.provider
+      ? chip('neutral', ai.provider)
+      : chip('neutral', 'gemini');
+    aiStatus.model.innerHTML = ai.model
+      ? '<span style="font-size:12px">' + esc(ai.model) + '</span>'
+      : chip('neutral', '—');
+    aiStatus.key.innerHTML = ai.hasApiKey === true
+      ? chip('ok', '已設定')
+      : chip('warn', '未設定');
+    if (aiStatus.nvidia) {
+      aiStatus.nvidia.innerHTML = ai.hasNvidiaKey === true
+        ? chip('ok', '已設定')
+        : chip('neutral', '未設定');
+    }
+    aiStatus.baseUrl.innerHTML = ai.hasBaseUrl === true
+      ? chip('ok', '已設定')
+      : chip('neutral', '預設');
+
+    if (ai.provider === 'gemini' || ai.provider === 'openai') providerInput.value = ai.provider;
+    if (ai.model) modelInput.value = ai.model;
+    if (ai.provider === 'gemini') baseUrlInput.value = '';
+
+    renderModelPool(ai.modelPool);
+  }
+
+  function renderModelPool(pool) {
+    var wrap = document.getElementById('ai-pool');
+    var list = document.getElementById('ai-pool-list');
+    if (!wrap || !list) return;
+
+    var models = null;
+    if (Array.isArray(pool)) {
+      models = pool;
+    } else if (pool && Array.isArray(pool.models)) {
+      models = pool.models;
+    } else if (pool && typeof pool === 'object') {
+      models = Object.keys(pool).map(function (k) {
+        var v = pool[k];
+        if (!v || typeof v !== 'object') v = {};
+        v.model = v.model || v.name || k;
+        return v;
+      });
+    }
+    if (!models || !models.length) { wrap.hidden = true; list.innerHTML = ''; return; }
+
+    var STATE_LABEL = { ready: '待命', cooldown: '冷卻', limited: '限流' };
+    list.innerHTML = models.map(function (m) {
+      m = m || {};
+      var name = String(m.model || m.name || m.id || 'unknown');
+      var provider = String(m.provider || m.vendor || '').toLowerCase();
+      var providerTag = provider === 'nvidia' ? 'NVIDIA' : (provider === 'google' || provider === 'gemini' ? 'Google' : '');
+      if (!providerTag && /gemma|gemini|google/i.test(name)) providerTag = 'Google';
+      if (!providerTag && /nvidia|nim|llama|mistral|qwen/i.test(name)) providerTag = 'NVIDIA';
+      var raw;
+      if (m.coolingDown === true || (m.cooldownRemainingMs > 0)) {
+        raw = 'cooldown';
+      } else if (m.available === false || m.limited === true || m.exhausted === true) {
+        raw = 'limited';
+      } else {
+        raw = String(m.state || m.status || 'ready').toLowerCase();
+      }
+      var cls = STATE_LABEL[raw] ? raw : 'unknown';
+      var label = STATE_LABEL[cls] || '—';
+      var usage = [];
+      function addU(prefix, used, limit) {
+        if (used == null && limit == null) return;
+        usage.push(prefix + ' ' + (used != null ? used : '?') + (limit != null ? '/' + limit : ''));
+      }
+      addU('RPM', m.rpmUsed, m.rpmLimit != null ? m.rpmLimit : (m.rpmMax != null ? m.rpmMax : m.rpm));
+      addU('RPD', m.rpdUsed, m.rpdLimit != null ? m.rpdLimit : (m.rpdMax != null ? m.rpdMax : m.rpd));
+      if (m.tokensUsed != null || m.tpm != null) {
+        usage.push('Tokens ' + (m.tokensUsed != null ? m.tokensUsed : '?') + (m.tpm != null ? '/' + m.tpm : ''));
+      }
+      if (m.remaining != null) usage.push('餘 ' + m.remaining);
+      return '<div class="ai-pool-row">' +
+        '<span class="ai-pool-dot ' + cls + '"></span>' +
+        (providerTag ? '<span class="ai-pool-provider ' + esc(providerTag === 'NVIDIA' ? 'nvidia' : 'google') + '">' + providerTag + '</span>' : '') +
+        '<span class="m-name">' + esc(name) + '</span>' +
+        (usage.length ? '<span class="m-usage">' + esc(usage.join(' · ')) + '</span>' : '') +
+        '<span class="ai-pool-state ' + cls + '">' + esc(label) + '</span>' +
+        '</div>';
+    }).join('');
+    wrap.hidden = false;
+  }
+
+  function loadAiStatus() {
+    return timedFetch('/api/admin/status', { method: 'GET', headers: { Accept: 'application/json' } }, 6000)
+      .then(function (res) {
+        if (res.ok && res.data) {
+          hideNotice(aiNotice);
+          applyAiStatus(res.data);
+          return true;
+        }
+        aiStatus.ai.innerHTML = chip('err', 'HTTP ' + esc(res.status || '—'));
+        showNotice(aiNotice, 'warn',
+          '⚠️ 管理 API 尚未可用（' + esc(res.status ? 'HTTP ' + res.status : (res.error || '無回應')) + '）。');
+        return false;
+      });
+  }
+
+  /* ---------- 學員聊天紀錄 ---------- */
+  var chatlogSummary = document.getElementById('chatlog-summary');
+  var chatlogBody = document.getElementById('chatlog-body');
+  var chatlogTimer = null;
+
+  function pickField(obj) {
+    for (var i = 1; i < arguments.length; i++) {
+      var key = arguments[i];
+      var v = obj ? obj[key] : null;
+      if (v !== null && v !== undefined && v !== '') return v;
+    }
+    return '';
+  }
+
+  function maskUserId(id) {
+    var s = String(id || '');
+    if (!s) return '—';
+    if (s.length <= 8) return esc(s.slice(0, 2) + '…' + s.slice(-2));
+    return esc(s.slice(0, 6) + '…' + s.slice(-4));
+  }
+
+  function fmtLogTime(v) {
+    var t = typeof v === 'number' ? v : Date.parse(v);
+    if (!t || isNaN(t)) return '—';
+    var d = new Date(t);
+    function p(n) { return String(n).padStart(2, '0'); }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+
+  function asTextList(v) {
+    if (!Array.isArray(v)) return '';
+    return v.map(function (item) {
+      if (item && typeof item === 'object') return item.title || item.name || item.model || JSON.stringify(item);
+      return String(item);
+    }).filter(Boolean).join('、');
+  }
+
+  var ROUTE_LABEL = { 'fast-path': '⚡快速', 'ai': '🤖AI', 'fallback': '🔁降級' };
+
+  function renderChatLogs(logs, total) {
+    chatlogSummary.textContent = '共 ' + (total != null ? total : logs.length) + ' 筆';
+    if (!logs.length) {
+      chatlogBody.innerHTML = '<tr><td colspan="9" style="color:var(--muted)">尚無紀錄</td></tr>';
+      return;
+    }
+    chatlogBody.innerHTML = logs.map(function (l) {
+      l = l || {};
+      var route = pickField(l, 'route');
+      var routeTxt = ROUTE_LABEL[route] || (route ? esc(route) : '—');
+      var model = pickField(l, 'modelUsed');
+      var dur = l.latencyMs != null || l.durationMs != null
+        ? esc(String(l.latencyMs != null ? l.latencyMs : l.durationMs) + 'ms')
+        : '—';
+      var src = pickField(l, 'source');
+      var delivered;
+      if (src === 'simulate') {
+        delivered = chip('neutral', '模擬器');
+      } else if (l.mode === 'dry-run' || l.delivered === false && l.status == null) {
+        delivered = chip('neutral', 'dry-run');
+      } else if (l.delivered === true) {
+        delivered = chip('ok', '已送達' + (l.status ? ' ' + esc(String(l.status)) : ''));
+      } else if (l.delivered === false) {
+        delivered = chip('err', '失敗' + (l.status ? ' ' + esc(String(l.status)) : ''));
+      } else {
+        delivered = chip('neutral', esc(String(pickField(l, 'mode', 'status') || '—')));
+      }
+      return '<tr>' +
+        '<td style="white-space:nowrap">' + esc(fmtLogTime(pickField(l, 'ts', 'time', 'createdAt', 'timestamp'))) +
+          (src ? '<div class="t-sub">' + esc(src) + '</div>' : '') + '</td>' +
+        '<td style="white-space:nowrap">' + (l.userIdMasked ? esc(String(l.userIdMasked)) : maskUserId(pickField(l, 'userId', 'user', 'uid'))) + '</td>' +
+        '<td style="max-width:220px;word-break:break-word">' + esc(String(pickField(l, 'text', 'query', 'input', 'question', 'userText') || '—')) + '</td>' +
+        '<td style="white-space:nowrap">' + routeTxt + (model ? '<div class="t-sub">' + esc(model) + '</div>' : '') + '</td>' +
+        '<td style="max-width:140px;word-break:break-word">' + esc(asTextList(pickField(l, 'usedTools')) || '—') + '</td>' +
+        '<td style="max-width:180px;word-break:break-word">' + esc(asTextList(pickField(l, 'bookTitles', 'recommendedBooks')) || '—') + '</td>' +
+        '<td style="max-width:240px;word-break:break-word">' + esc(String(pickField(l, 'replyPreview', 'replyText', 'reply', 'response', 'answer') || '—')) + '</td>' +
+        '<td style="white-space:nowrap">' + dur + '</td>' +
+        '<td style="white-space:nowrap">' + delivered + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function loadChatLogs() {
+    var source = document.getElementById('chatlog-source').value === 'all' ? 'all' : 'webhook';
+    var q = document.getElementById('chatlog-q').value.trim();
+    var params = new URLSearchParams({ source: source, limit: '50' });
+    if (q) params.set('q', q);
+    return timedFetch('/api/admin/chat-logs?' + params.toString(), { method: 'GET', headers: { Accept: 'application/json' } }, 8000)
+      .then(function (res) {
+        if (res.ok && res.data && res.data.ok !== false) {
+          renderChatLogs(res.data.logs || [], res.data.total);
+        } else {
+          chatlogSummary.textContent = '讀取失敗';
+          chatlogBody.innerHTML = '<tr><td colspan="9">' + esc((res.data && (res.data.error || res.data.message)) || res.error || ('HTTP ' + res.status)) + '</td></tr>';
+        }
+      })
+      .catch(function (err) {
+        chatlogSummary.textContent = '連線錯誤';
+        chatlogBody.innerHTML = '<tr><td colspan="9">' + esc(String(err && err.message || err)) + '</td></tr>';
+      });
+  }
+
+  function scheduleChatlogAuto() {
+    if (chatlogTimer) { clearInterval(chatlogTimer); chatlogTimer = null; }
+    if (document.getElementById('chatlog-auto').checked) {
+      chatlogTimer = setInterval(loadChatLogs, 10000);
+    }
+  }
+
+  function clearChatLogs() {
+    timedFetch('/api/admin/chat-logs/clear', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }, 8000)
+      .then(function () { loadChatLogs(); });
+  }
+
+  function loadAdminStatus() {
+    return timedFetch('/api/admin/status', { method: 'GET', headers: { Accept: 'application/json' } }, 6000)
+      .then(function (res) {
+        if (res.ok && res.data) {
+          adminAvailable = true;
+          hideNotice(adminNotice);
+          applyAdminStatus(res.data);
+          return true;
+        }
+        adminAvailable = false;
+        statusList.secret.innerHTML = chip('neutral', '無法讀取');
+        statusList.token.innerHTML = chip('neutral', '無法讀取');
+        statusList.mode.innerHTML = chip('neutral', '無法讀取');
+        statusList.admin.innerHTML = chip('err', 'HTTP ' + esc(res.status || '—'));
+        showNotice(adminNotice, 'warn',
+          '⚠️ 管理 API 尚未可用（' + esc(res.status ? 'HTTP ' + res.status : (res.error || '無回應')) + '）。' +
+          '請確認 <code>server.mjs</code> 已部署 <code>GET /api/admin/status</code> 與 <code>POST /api/admin/config</code>，且目前是從本機存取。');
+        return false;
+      });
+  }
+
+  function saveConfig(event) {
+    event.preventDefault();
+    var btn = document.getElementById('save-config');
+    var payload = { dryRun: dryRunInput.checked };
+    var secret = secretInput.value.trim();
+    var token = tokenInput.value.trim();
+
+    if (secret) payload.channelSecret = secret;
+    if (token) payload.channelAccessToken = token;
+
+    if (!secret && !token) {
+      // 僅切換 dry-run 也允許，但提醒使用者
+      hideNotice(configNotice);
+    }
+
+    btn.disabled = true;
+    btn.textContent = '儲存中…';
+
+    timedFetch('/api/admin/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
+    }, 8000).then(function (res) {
+      if (res.ok && res.data && res.data.ok !== false) {
+        secretInput.value = '';
+        tokenInput.value = '';
+        showNotice(configNotice, 'ok',
+          '✅ 已寫入 <code>.env</code> 並即時套用（' + esc(nowClock()) + '）。' +
+          (res.data.restartRequired ? ' 部分設定需重啟服務才會完全生效。' : ''));
+        applyAdminStatus(res.data);
+        loadAdminStatus().then(pingAll);
+      } else {
+        var msg = (res.data && (res.data.error || res.data.message)) || res.error || ('HTTP ' + res.status);
+        showNotice(configNotice, 'err', '❌ 儲存失敗：' + esc(msg));
+      }
+    }).finally(function () {
+      btn.disabled = false;
+      btn.textContent = '💾 儲存並即時套用';
+    });
+  }
+
+  function saveAiConfig(event) {
+    event.preventDefault();
+    var btn = document.getElementById('save-ai-config');
+    var payload = {};
+    var provider = providerInput.value;
+    var model = modelInput.value.trim();
+    var apiKey = keyInput.value.trim();
+    var nvidiaKey = nvidiaKeyInput.value.trim();
+    var baseUrl = baseUrlInput.value.trim();
+
+    if (provider === 'gemini' || provider === 'openai') payload.llmProvider = provider;
+    if (model) payload.llmModel = model;
+    if (apiKey) payload.llmApiKey = apiKey;
+    if (nvidiaKey) payload.nvidiaApiKey = nvidiaKey;
+    payload.llmBaseUrl = baseUrl; // 允許清空 Base URL
+
+    btn.disabled = true;
+    btn.textContent = '儲存中…';
+
+    timedFetch('/api/admin/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
+    }, 8000).then(function (res) {
+      if (res.ok && res.data && res.data.ok !== false) {
+        keyInput.value = '';
+        nvidiaKeyInput.value = '';
+        showNotice(aiConfigNotice, 'ok',
+          '✅ AI 設定已寫入 <code>.env</code> 並即時套用（' + esc(nowClock()) + '）。');
+        applyAdminStatus(res.data);
+        loadAdminStatus().then(pingAll);
+      } else {
+        var msg = (res.data && (res.data.error || res.data.message)) || res.error || ('HTTP ' + res.status);
+        showNotice(aiConfigNotice, 'err', '❌ 儲存失敗：' + esc(msg));
+      }
+    }).finally(function () {
+      btn.disabled = false;
+      btn.textContent = '💾 儲存 AI 設定';
+    });
+  }
+
+  function bindPasswordToggles() {
+    document.querySelectorAll('[data-toggle-target]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = document.getElementById(btn.getAttribute('data-toggle-target'));
+        if (!input) return;
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? '隱藏' : '顯示';
+      });
+    });
+  }
+
+  /* ================================================================
+   * 3. API 測試台
+   * ================================================================ */
+
+  var endpoint = 'books';
+  var simMode = 'text';
+  var jsonView = document.getElementById('json-view');
+  var respStatus = document.getElementById('resp-status');
+  var respUrl = document.getElementById('resp-url');
+  var respTime = document.getElementById('resp-time');
+  var lastPayloadText = '';
+
+  var BOOKS_QUICK = ['高維奇', '時旭', '童律師', '松阪 微晟', '高普考', '不動產經紀人', '地政士', '狂作題本', '68MG100102'];
+  var SIM_QUICK = ['高維奇', '時旭', '老師列表', '查無測試'];
+
+  function renderQuickTags(container, values, onPick) {
+    container.innerHTML = values.map(function (v) {
+      return '<button type="button" class="ghost" data-val="' + esc(v) + '">' + esc(v) + '</button>';
+    }).join('');
+    container.querySelectorAll('[data-val]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        onPick(btn.getAttribute('data-val'));
+      });
+    });
+  }
+
+  function setEndpoint(next) {
+    endpoint = next;
+    document.querySelectorAll('#endpoint-seg button').forEach(function (b) {
+      var active = b.getAttribute('data-endpoint') === next;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    document.getElementById('books-fields').hidden = next !== 'books';
+    document.getElementById('simulate-fields').hidden = next !== 'simulate';
+  }
+
+  function setSimMode(next) {
+    simMode = next;
+    document.querySelectorAll('#sim-mode-seg button').forEach(function (b) {
+      var active = b.getAttribute('data-mode') === next;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    var wrap = document.getElementById('sim-input-wrap');
+    var label = document.getElementById('sim-input-label');
+    var input = document.getElementById('sim-input');
+    if (next === 'follow') {
+      wrap.hidden = true;
+    } else if (next === 'postback') {
+      wrap.hidden = false;
+      label.textContent = 'postback data（例如 teacher=高維奇）';
+      input.placeholder = 'teacher=高維奇';
+    } else {
+      wrap.hidden = false;
+      label.textContent = '訊息文字';
+      input.placeholder = '例如：高維奇';
+    }
+  }
+
+  function showResponse(res, requestLabel) {
+    lastPayloadText = pretty(res.data != null ? res.data : { status: res.status, error: res.error || 'empty response' });
+    jsonView.textContent = lastPayloadText;
+
+    var kind = res.ok ? 'ok' : (res.status >= 400 && res.status < 500 ? 'warn' : 'err');
+    respStatus.className = 'chip ' + kind;
+    respStatus.textContent = res.status ? 'HTTP ' + res.status : (res.timeout ? 'TIMEOUT' : 'ERROR');
+    respUrl.textContent = requestLabel;
+    respTime.textContent = fmtMs(res.ms);
+  }
+
+  function runApiTest() {
+    var btn = document.getElementById('run-test');
+    btn.disabled = true;
+    btn.textContent = '送出中…';
+
+    var promise;
+    if (endpoint === 'books') {
+      var q = document.getElementById('books-query').value;
+      var url = '/api/books' + (q !== '' ? '?q=' + encodeURIComponent(q) : '');
+      respUrl.textContent = 'GET ' + url;
+      respStatus.className = 'chip neutral';
+      respStatus.textContent = '請求中…';
+      promise = timedFetch(url, { method: 'GET', headers: { Accept: 'application/json' } }, 8000)
+        .then(function (res) { showResponse(res, 'GET ' + url); });
+    } else {
+      var payload;
+      var label;
+      if (simMode === 'follow') {
+        payload = { eventType: 'follow' };
+        label = 'POST /api/line/simulate {eventType:"follow"}';
+      } else if (simMode === 'postback') {
+        var pb = document.getElementById('sim-input').value.trim();
+        payload = { postbackData: pb };
+        label = 'POST /api/line/simulate {postbackData:"' + pb + '"}';
+      } else {
+        var text = document.getElementById('sim-input').value;
+        payload = { text: text };
+        label = 'POST /api/line/simulate {text:"' + text + '"}';
+      }
+      respUrl.textContent = label;
+      respStatus.className = 'chip neutral';
+      respStatus.textContent = '請求中…';
+      promise = timedFetch('/api/line/simulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload)
+      }, 8000).then(function (res) { showResponse(res, label); });
+    }
+
+    promise.finally(function () {
+      btn.disabled = false;
+      btn.textContent = '▶ 送出請求';
+    });
+  }
+
+  /* ================================================================
+   * 4. 師資統計表
+   * ================================================================ */
+
+  var teacherBody = document.getElementById('teacher-body');
+  var teacherSummary = document.getElementById('teacher-summary');
+  var totTeachers = document.getElementById('tot-teachers');
+  var totBooks = document.getElementById('tot-books');
+  var totExams = document.getElementById('tot-exams');
+
+  function teacherRowHtml(teacher, index, maxCount) {
+    var name = teacher && teacher.name != null ? String(teacher.name) : '（未知）';
+    var count = Number(teacher && teacher.count) || 0;
+    var exams = Array.isArray(teacher && teacher.exams) ? teacher.exams : [];
+    var books = Array.isArray(teacher && teacher.books) ? teacher.books : [];
+    var firstTitle = books.length && books[0] && books[0].title ? String(books[0].title) : '—';
+    var width = maxCount > 0 ? Math.max(4, Math.round((count / maxCount) * 100)) : 4;
+
+    return '' +
+      '<tr>' +
+        '<td class="rank">' + esc(index + 1) + '</td>' +
+        '<td><div class="t-name">' + esc(name) + '</div>' +
+            '<div class="t-sub">' + esc(exams.length ? exams.join('、') : '—') + '</div></td>' +
+        '<td><div class="bar-wrap">' +
+            '<span class="bar" style="width:' + esc(width) + '%"></span>' +
+            '<span class="bar-num">' + esc(count) + ' 本</span>' +
+          '</div></td>' +
+        '<td>' + (exams.length
+            ? exams.map(function (e) { return '<span class="tag">' + esc(e) + '</span>'; }).join('')
+            : '<span class="t-sub">—</span>') + '</td>' +
+        '<td class="t-sub">' + esc(firstTitle) + '</td>' +
+      '</tr>';
+  }
+
+  function renderTeachers(data) {
+    var teachers = Array.isArray(data && data.teachers) ? data.teachers.slice() : [];
+    var books = Array.isArray(data && data.books) ? data.books : [];
+
+    // 若 API 未提供 teachers，則由 books 反推
+    if (!teachers.length && books.length) {
+      var map = new Map();
+      books.forEach(function (book) {
+        (book.teachers || []).forEach(function (t) {
+          if (!map.has(t)) map.set(t, { name: t, count: 0, exams: [], books: [] });
+          var entry = map.get(t);
+          entry.count += 1;
+          entry.books.push(book);
+          if (book.exam && entry.exams.indexOf(book.exam) === -1) entry.exams.push(book.exam);
+        });
+      });
+      teachers = Array.from(map.values());
+    }
+
+    teachers.sort(function (a, b) {
+      if ((b.count || 0) !== (a.count || 0)) return (b.count || 0) - (a.count || 0);
+      return String(a.name).localeCompare(String(b.name), 'zh-Hant');
+    });
+
+    if (!teachers.length) {
+      teacherBody.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">目前沒有師資資料</td></tr>';
+      teacherSummary.textContent = '無資料';
+      return;
+    }
+
+    var maxCount = teachers.reduce(function (m, t) { return Math.max(m, Number(t.count) || 0); }, 0);
+    teacherBody.innerHTML = teachers.map(function (t, i) { return teacherRowHtml(t, i, maxCount); }).join('');
+
+    var examSet = new Set();
+    teachers.forEach(function (t) {
+      (t.exams || []).forEach(function (e) { examSet.add(e); });
+    });
+
+    var totalBooks = books.length || teachers.reduce(function (sum, t) { return sum + (Number(t.count) || 0); }, 0);
+    totTeachers.textContent = teachers.length;
+    totBooks.textContent = totalBooks;
+    totExams.textContent = examSet.size;
+    teacherSummary.innerHTML = '<span class="chip ok">' + esc(teachers.length + ' 位師資・' + totalBooks + ' 本著作') + '</span>';
+  }
+
+  function loadTeachers() {
+    var btn = document.getElementById('reload-teachers');
+    if (btn) btn.disabled = true;
+    teacherBody.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">載入中…</td></tr>';
+
+    timedFetch('/api/books', { method: 'GET', headers: { Accept: 'application/json' } }, 10000)
+      .then(function (res) {
+        if (res.ok && res.data && res.data.ok !== false) {
+          renderTeachers(res.data);
+        } else {
+          teacherBody.innerHTML = '<tr><td colspan="5" style="color:#F87171">載入失敗：' +
+            esc((res.data && res.data.error) || res.error || ('HTTP ' + res.status)) + '</td></tr>';
+          teacherSummary.textContent = '載入失敗';
+        }
+      })
+      .finally(function () {
+        if (btn) btn.disabled = false;
+      });
+  }
+
+  /* ================================================================
+   * 5. 事件綁定與啟動
+   * ================================================================ */
+
+  function bindEvents() {
+    document.getElementById('refresh-health').addEventListener('click', pingAll);
+    autoRefreshEl.addEventListener('change', scheduleHealth);
+    document.getElementById('reload-status').addEventListener('click', function () {
+      loadAdminStatus().then(function (ok) {
+        if (ok) showNotice(configNotice, 'ok', '✅ 已重新讀取目前設定。');
+      });
+    });
+    document.getElementById('config-form').addEventListener('submit', saveConfig);
+    document.getElementById('reset-config').addEventListener('click', function () {
+      hideNotice(configNotice);
+      secretInput.type = 'password';
+      tokenInput.type = 'password';
+    });
+    document.getElementById('reload-ai-status').addEventListener('click', function () {
+      loadAiStatus();
+    });
+    document.getElementById('ai-config-form').addEventListener('submit', saveAiConfig);
+    document.getElementById('reset-ai-config').addEventListener('click', function () {
+      hideNotice(aiConfigNotice);
+      keyInput.type = 'password';
+      keyInput.value = '';
+      nvidiaKeyInput.type = 'password';
+      nvidiaKeyInput.value = '';
+    });
+
+    document.getElementById('chatlog-refresh').addEventListener('click', loadChatLogs);
+    document.getElementById('chatlog-clear').addEventListener('click', function () {
+      if (window.confirm('確定要清空所有聊天紀錄嗎？')) clearChatLogs();
+    });
+    document.getElementById('chatlog-source').addEventListener('change', loadChatLogs);
+    document.getElementById('chatlog-auto').addEventListener('change', scheduleChatlogAuto);
+    document.getElementById('chatlog-q').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); loadChatLogs(); }
+    });
+
+    document.querySelectorAll('#endpoint-seg button').forEach(function (b) {
+      b.addEventListener('click', function () { setEndpoint(b.getAttribute('data-endpoint')); });
+    });
+    document.querySelectorAll('#sim-mode-seg button').forEach(function (b) {
+      b.addEventListener('click', function () { setSimMode(b.getAttribute('data-mode')); });
+    });
+
+    document.getElementById('run-test').addEventListener('click', runApiTest);
+    document.getElementById('copy-json').addEventListener('click', function () {
+      var btn = this;
+      if (!lastPayloadText) return;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '已複製 ✓';
+        setTimeout(function () { btn.textContent = old; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastPayloadText).then(done).catch(function () {});
+      }
+    });
+
+    document.getElementById('reload-teachers').addEventListener('click', loadTeachers);
+
+    document.getElementById('books-query').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); runApiTest(); }
+    });
+    document.getElementById('sim-input').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); runApiTest(); }
+    });
+  }
+
+  function init() {
+    renderHealthShell();
+    bindEvents();
+    bindPasswordToggles();
+
+    renderQuickTags(document.getElementById('books-quick'), BOOKS_QUICK, function (v) {
+      document.getElementById('books-query').value = v;
+      runApiTest();
+    });
+    renderQuickTags(document.getElementById('sim-quick'), SIM_QUICK, function (v) {
+      setEndpoint('simulate');
+      setSimMode('text');
+      document.getElementById('sim-input').value = v;
+      runApiTest();
+    });
+
+    setEndpoint('books');
+    setSimMode('text');
+
+    pingAll();
+    loadAdminStatus();
+    loadChatLogs();
+    loadTeachers();
+    scheduleHealth();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

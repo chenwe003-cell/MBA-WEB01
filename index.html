@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="知識達 MBA 網路書城：依老師找書，收錄 28 本公職與證照考用書、21 位合作名師，支援高普考、不動產經紀人、地政士與五大書系快速篩選。" />
+  <title>知識達網路書城｜依老師找書（公職・證照考用書）</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2300ADA9'/%3E%3Ctext x='50' y='70' font-size='54' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E6%9B%B8%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/ivy-theme.css" />
+  <style>
+    /* ==========================================================================
+       index.html — 常春藤網路書城風格前台（8 層架構）
+       共用 Design Tokens 與元件來自 styles/ivy-theme.css，此處僅補頁面專屬樣式
+       ========================================================================== */
+
+    /* ---------- 公告列 ---------- */
+    .ivy-promo-bar.is-closed { display: none; }
+    .ivy-promo-bar .ivy-promo-text strong { font-weight: 800; }
+    .ivy-promo-bar .ivy-promo-text .promo-sep {
+      display: inline-block;
+      margin: 0 8px;
+      opacity: 0.55;
+    }
+
+    /* ---------- 頁首 ---------- */
+    .ivy-header-inner { gap: 18px; }
+    .ivy-logo {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      line-height: 1.15;
+      flex-shrink: 0;
+    }
+    .ivy-logo small {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      margin-top: 3px;
+    }
+    .ivy-search { min-width: 0; }
+    .ivy-search select { cursor: pointer; outline: none; }
+    .ivy-search select:focus-visible { background: var(--ivy-teal-soft); }
+    .ivy-search input::placeholder { color: #9AA6B4; }
+    .ivy-search button { flex-shrink: 0; }
+    .ivy-header-actions { flex-shrink: 0; }
+    .ivy-circle-btn .ivy-circle-label { font-weight: 600; white-space: nowrap; }
+
+    /* ---------- 主導覽 ---------- */
+    .ivy-nav-item {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      cursor: pointer;
+      line-height: 1.2;
+      padding: 21px 14px 10px;
+    }
+    .ivy-nav-pill { top: 2px; }
+    .ivy-nav-item .ivy-nav-pill { pointer-events: none; }
+    .ivy-nav-item[data-nav="all"] .ivy-nav-pill,
+    .ivy-nav-item[data-nav="grouped"] .ivy-nav-pill { right: -4px; }
+
+    /* ---------- 雙欄橫幅 ---------- */
+    .hero-section { padding-top: 24px; padding-bottom: 26px; }
+    .ivy-hero-card::after {
+      content: "";
+      position: absolute;
+      right: -34px;
+      bottom: -46px;
+      width: 168px;
+      height: 168px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+    }
+    .ivy-hero-card::before {
+      content: "";
+      position: absolute;
+      right: 52px;
+      top: -38px;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+    }
+    .ivy-hero-card .ivy-hero-emoji { font-size: 30px; line-height: 1; margin-bottom: 8px; }
+    .ivy-hero-card .ivy-hero-title { font-size: 21px; }
+    .ivy-hero-card .ivy-hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .ivy-hero-card .hero-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--ivy-radius-pill);
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+    .ivy-hero-card.gold .hero-chip { background: rgba(255, 255, 255, 0.45); color: #5C4400; }
+    .ivy-hero-card .ivy-hero-desc { max-width: 30ch; }
+    .ivy-hero-card .ivy-hero-link { position: relative; z-index: 1; }
+
+    /* ---------- 快速分類格 ---------- */
+    .ivy-quick-item {
+      font-family: inherit;
+      text-align: left;
+      width: 100%;
+      cursor: pointer;
+      color: inherit;
+    }
+    .ivy-quick-item .ivy-quick-text { min-width: 0; }
+    .ivy-quick-title { line-height: 1.35; }
+    .ivy-quick-sub {
+      display: block;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .quick-grid-wrap { margin-bottom: 4px; }
+
+    /* ---------- 書展區 ---------- */
+    .showcase-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .showcase-head .ivy-section-title { margin-bottom: 0; }
+    .showcase-head .showcase-note { font-size: var(--ivy-fs-sm); color: var(--ivy-muted); }
+
+    .showcase-toolbar {
+      background: var(--ivy-bg-white);
+      border: 1px solid var(--ivy-border);
+      border-radius: var(--ivy-radius-lg);
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: var(--ivy-shadow-sm);
+    }
+    .showcase-toolbar .ivy-tabs {
+      border-bottom: 1px solid var(--ivy-border);
+      justify-content: flex-start;
+      padding: 0 8px;
+    }
+    .showcase-toolbar .ivy-tab { padding: 13px 16px; }
+
+    /* 老師快速點選列 */
+    .teacher-strip-wrap { border-bottom: 1px solid var(--ivy-border); }
+    .teacher-strip-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: var(--ivy-fs-sm);
+      font-weight: 700;
+      color: var(--ivy-ink-soft);
+      text-align: left;
+    }
+    .teacher-strip-toggle:hover { color: var(--ivy-teal); }
+    .teacher-strip-toggle .toggle-hint {
+      margin-left: auto;
+      font-weight: 600;
+      color: var(--ivy-teal);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .teacher-strip-toggle .caret { transition: transform 0.15s ease; }
+    .teacher-strip-toggle[aria-expanded="false"] .caret { transform: rotate(-90deg); }
+    .teacher-strip-wrap .ivy-teacher-strip {
+      padding: 4px 18px 14px;
+      margin: 0;
+    }
+    .teacher-strip-wrap .ivy-teacher-strip[hidden] { display: none; }
+    .ivy-teacher-chip {
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ivy-teacher-chip .chip-count {
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--ivy-bg-band);
+      color: var(--ivy-muted);
+      border-radius: var(--ivy-radius-pill);
+      padding: 0 6px;
+      min-width: 18px;
+      text-align: center;
+    }
+    .ivy-teacher-chip.active .chip-count { background: rgba(255, 255, 255, 0.26); color: #fff; }
+
+    /* 篩選列 */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 26px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--ivy-border);
+    }
+    .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filter-label {
+      font-size: var(--ivy-fs-xs);
+      font-weight: 700;
+      color: var(--ivy-muted);
+      letter-spacing: 0.04em;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      border: 1px solid var(--ivy-border);
+      background: var(--ivy-bg-white);
+      border-radius: var(--ivy-radius-pill);
+      padding: 4px 13px;
+      font-family: inherit;
+      font-size: var(--ivy-fs-sm);
+      color: var(--ivy-ink-soft);
+      transition: all 0.15s ease;
+    }
+    .pill:hover { border-color: var(--ivy-teal); color: var(--ivy-teal); }
+    .pill.active {
+      background: var(--ivy-teal);
+      border-color: var(--ivy-teal);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* 結果摘要 */
+    .result-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 0 0 16px;
+      font-size: var(--ivy-fs-sm);
+      color: var(--ivy-ink-soft);
+    }
+    .result-summary .summary-text strong {
+      color: var(--ivy-teal);
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 2px;
+    }
+    .reset-btn {
+      border: 1.5px solid var(--ivy-teal);
+      background: var(--ivy-bg-white);
+      color: var(--ivy-teal);
+      border-radius: var(--ivy-radius-pill);
+      padding: 5px 16px;
+      font-family: inherit;
+      font-size: var(--ivy-fs-sm);
+      font-weight: 700;
+      transition: background 0.15s ease;
+    }
+    .reset-btn:hover { background: var(--ivy-teal-soft); }
+
+    /* ---------- 直式書卡 ---------- */
+    .ivy-book-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .ivy-book-cover.is-broken { display: none; }
+    .book-cover-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+      font-size: var(--ivy-fs-sm);
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--ivy-teal-ink);
+      background:
+        linear-gradient(135deg, rgba(0, 173, 169, 0.12), rgba(110, 138, 230, 0.14)),
+        #F1F5F7;
+    }
+    .ivy-book-cover-wrap.is-broken .book-cover-fallback { display: flex; }
+    .ivy-book-badge { z-index: 1; }
+    .ivy-book-title { -webkit-box-orient: vertical; box-orient: vertical; }
+    .ivy-book-title a:hover { color: var(--ivy-teal); }
+    .ivy-teacher-link {
+      border: none;
+      background: transparent;
+      padding: 0;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .book-sub {
+      font-size: var(--ivy-fs-xs);
+      color: var(--ivy-muted);
+      line-height: 1.5;
+    }
+    .ivy-book-footer { border-top: 1px dashed var(--ivy-border); }
+    .ivy-price-list { margin-left: auto; }
+    .ivy-book-cta { margin-top: 10px; }
+    .ivy-book-cta.is-disabled {
+      background: var(--ivy-bg-band);
+      color: var(--ivy-muted);
+      cursor: not-allowed;
+    }
+
+    /* 分組檢視 */
+    .teacher-group { margin-bottom: 30px; }
+    .teacher-group:last-child { margin-bottom: 0; }
+    .teacher-group-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--ivy-teal-soft);
+    }
+    .teacher-group-name {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: var(--ivy-fs-lg);
+      font-weight: 800;
+      color: var(--ivy-teal);
+    }
+    .teacher-group-count {
+      font-size: var(--ivy-fs-xs);
+      font-weight: 600;
+      color: var(--ivy-muted);
+    }
+    .teacher-ext-link {
+      font-size: var(--ivy-fs-sm);
+      font-weight: 600;
+      color: var(--ivy-blue);
+    }
+    .teacher-ext-link:hover { text-decoration: underline; }
+
+    /* 空狀態 */
+    .empty-state {
+      background: var(--ivy-bg-white);
+      border: 1px dashed #CBD5E1;
+      border-radius: var(--ivy-radius-lg);
+      padding: 48px 20px;
+      text-align: center;
+    }
+    .empty-state .empty-icon { font-size: 40px; line-height: 1; margin-bottom: 10px; }
+    .empty-state h3 { font-size: var(--ivy-fs-lg); margin-bottom: 6px; }
+    .empty-state p { color: var(--ivy-muted); font-size: var(--ivy-fs-sm); margin-bottom: 18px; }
+
+    mark {
+      background: #FFF1A8;
+      color: inherit;
+      padding: 0 1px;
+      border-radius: 3px;
+    }
+
+    /* ---------- 名師推薦漸層區 ---------- */
+    .ivy-teacher-card {
+      border: none;
+      font-family: inherit;
+      text-align: left;
+      width: 100%;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ivy-teacher-card .ivy-teacher-exams {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .ivy-teacher-card .exam-tag {
+      font-size: 10px;
+      font-weight: 600;
+      background: var(--ivy-teal-soft);
+      color: var(--ivy-teal-ink);
+      border-radius: var(--ivy-radius-sm);
+      padding: 2px 7px;
+    }
+    .ivy-teacher-card .teacher-card-cta {
+      margin-top: 10px;
+      font-size: var(--ivy-fs-xs);
+      font-weight: 700;
+      color: var(--ivy-teal);
+    }
+    .ivy-teacher-card:hover .teacher-card-cta { text-decoration: underline; }
+    .band-more { text-align: center; margin-top: 20px; }
+
+    /* ---------- 頁尾 ---------- */
+    .ivy-footer { margin-top: 0; padding: 26px 0 76px; }
+    .footer-brand { font-weight: 800; color: var(--ivy-teal); font-size: var(--ivy-fs-md); }
+    .footer-meta { font-size: var(--ivy-fs-xs); color: var(--ivy-muted); margin-top: 3px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+    .footer-links a { font-size: var(--ivy-fs-sm); }
+
+    /* ---------- 響應式 ---------- */
+    @media (max-width: 1100px) {
+      .ivy-search { max-width: none; }
+    }
+    @media (max-width: 860px) {
+      .ivy-header-inner { gap: 8px 14px; }
+      .ivy-logo { font-size: 18px; }
+      .ivy-header-actions { margin-left: auto; }
+      .showcase-toolbar .ivy-tabs { justify-content: flex-start; }
+      .ivy-hero-card .ivy-hero-desc { max-width: none; }
+      .filter-bar { padding: 12px 14px; gap: 10px 18px; }
+    }
+    @media (max-width: 640px) {
+      .ivy-promo-bar { text-align: left; justify-content: flex-start; }
+      .ivy-promo-bar .promo-sep { display: none; }
+      .ivy-promo-bar .promo-extra { display: none; }
+      .ivy-logo { font-size: 17px; }
+      .ivy-logo small { font-size: 9px; letter-spacing: 0.1em; }
+      .ivy-circle-btn { padding: 2px; font-size: 10px; }
+      .ivy-nav-item { padding: 20px 11px 9px; font-size: var(--ivy-fs-sm); }
+      .ivy-nav-pill { top: 3px; font-size: 9px; padding: 2px 6px; }
+      .ivy-hero-card { padding: 22px 18px; }
+      .ivy-hero-card .ivy-hero-title { font-size: 18px; }
+      .ivy-quick-item { padding: 11px 12px; gap: 10px; }
+      .ivy-quick-icon { width: 38px; height: 38px; font-size: 17px; }
+      .ivy-quick-sub { font-size: 10px; }
+      .showcase-toolbar .ivy-tab { padding: 11px 12px; font-size: var(--ivy-fs-sm); }
+      .teacher-strip-toggle, .filter-bar { padding-left: 14px; padding-right: 14px; }
+      .teacher-strip-wrap .ivy-teacher-strip { padding-left: 14px; padding-right: 14px; }
+      .ivy-book-body { padding: 10px 10px 12px; gap: 5px; }
+      .ivy-book-title { font-size: var(--ivy-fs-sm); min-height: 2.9em; }
+      .ivy-book-meta .ivy-tag { font-size: 10px; padding: 1px 6px; }
+      .ivy-price-member { font-size: var(--ivy-fs-md); }
+      .ivy-price-list { display: none; }
+      .ivy-book-cta { padding: 7px 0; font-size: var(--ivy-fs-xs); }
+      .teacher-group-name { font-size: var(--ivy-fs-md); }
+      .result-summary { font-size: var(--ivy-fs-xs); }
+      .result-summary .summary-text strong { font-size: 17px; }
+    }
+    @media (max-width: 420px) {
+      .ivy-search-scope { max-width: 96px; padding: 0 6px; font-size: 11px; }
+      .ivy-header-inner { padding: 8px 12px; }
+      .ivy-circle-btn .ivy-circle-label { display: none; }
+      .ivy-hero-card .ivy-hero-meta { display: none; }
+      .footer-links { gap: 6px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 頂部公告列 -->
+  <div class="ivy-promo-bar" id="promoBar" role="region" aria-label="網站公告">
+    <span class="ivy-promo-text">
+      🎓 收錄 <strong id="promoBookCount">28</strong> 本公職／證照名師用書
+      <span class="promo-sep">｜</span>
+      全館會員價 <strong>9 折</strong>
+      <span class="promo-sep promo-extra">｜</span>
+      <span class="promo-extra">LINE Bot 同步找書</span>
+    </span>
+    <button type="button" class="ivy-promo-close" id="promoClose" aria-label="關閉公告">×</button>
+  </div>
+
+  <!-- 2. 純白電商頁首 -->
+  <header class="ivy-header">
+    <div class="ivy-header-inner">
+      <a class="ivy-logo" href="./index.html" aria-label="知識達網路書城 首頁">
+        知識達
+        <small>MBA 網路書城</small>
+      </a>
+
+      <form class="ivy-search" id="searchForm" role="search">
+        <label class="ivy-sr-only" for="searchInput">搜尋老師或書籍</label>
+        <select class="ivy-search-scope" id="searchScope" aria-label="搜尋範圍">
+          <option value="all">找老師＋找書</option>
+          <option value="teacher">只找老師</option>
+          <option value="title">只找書名</option>
+        </select>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="輸入老師姓名、書名、書系或品號…"
+          autocomplete="off"
+          enterkeyhint="search"
+        />
+        <button type="submit" aria-label="送出搜尋">🔍</button>
+      </form>
+
+      <div class="ivy-header-actions">
+        <a class="ivy-circle-btn gold" href="./admin.html" title="後台管理與 API 控制台">
+          <span class="ivy-circle" aria-hidden="true">⚙️</span>
+          <span class="ivy-circle-label">後台管理</span>
+        </a>
+        <a class="ivy-circle-btn blue" href="./line-simulator.html" title="LINE Bot 模擬器">
+          <span class="ivy-circle" aria-hidden="true">💬</span>
+          <span class="ivy-circle-label">LINE 模擬器</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. 單行主導覽列 -->
+  <nav class="ivy-nav" aria-label="主要導覽">
+    <div class="ivy-nav-inner">
+      <button type="button" class="ivy-nav-item active" data-nav="all">
+        全部書目
+        <span class="ivy-nav-pill" id="navCountAll">28本</span>
+      </button>
+      <button type="button" class="ivy-nav-item" data-nav="category" data-value="公職考用書">
+        公職考用書
+        <span class="ivy-nav-pill" id="navCountPublic">18本</span>
+      </button>
+      <button type="button" class="ivy-nav-item" data-nav="category" data-value="證照考用書">
+        證照考用書
+        <span class="ivy-nav-pill" id="navCountCert">10本</span>
+      </button>
+      <button type="button" class="ivy-nav-item" data-nav="grouped">
+        依老師分組
+        <span class="ivy-nav-pill" id="navCountTeachers">21位</span>
+      </button>
+      <a class="ivy-nav-item" href="./line-simulator.html">LINE 模擬器</a>
+      <a class="ivy-nav-item" href="./admin.html">後台管理</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- 4. 雙欄大型行動橫幅 + 5. 4×2 快速分類格 -->
+    <section class="ivy-band-white hero-section" aria-labelledby="heroHeading">
+      <div class="ivy-container">
+        <h1 class="ivy-sr-only" id="heroHeading">知識達網路書城 依老師找書</h1>
+
+        <div class="ivy-hero-grid">
+          <a class="ivy-hero-card teal" href="#showcase" id="heroTeachers">
+            <span class="ivy-hero-emoji" aria-hidden="true">📚</span>
+            <div class="ivy-hero-title">名師著作總覽</div>
+            <div class="ivy-hero-meta">
+              <span class="hero-chip"><span id="statTeachers">21</span> 位名師</span>
+              <span class="hero-chip"><span id="statBooks">28</span> 本考用書</span>
+            </div>
+            <div class="ivy-hero-desc">高普考、不動產經紀人、地政士一次看足，依老師分組快速切換。</div>
+            <span class="ivy-hero-link">一鍵切換依老師分組 →</span>
+          </a>
+
+          <a class="ivy-hero-card gold" href="./line-simulator.html">
+            <span class="ivy-hero-emoji" aria-hidden="true">💬</span>
+            <div class="ivy-hero-title">LINE Bot 找書模擬器</div>
+            <div class="ivy-hero-meta">
+              <span class="hero-chip">Webhook 串接</span>
+              <span class="hero-chip">Flex 書卡輪播</span>
+            </div>
+            <div class="ivy-hero-desc">輸入老師姓名，即時預覽 LINE 聊天室中的 Flex 書卡回覆。</div>
+            <span class="ivy-hero-link">開啟模擬器 →</span>
+          </a>
+        </div>
+
+        <h2 class="ivy-section-title">快速找書</h2>
+        <p class="ivy-section-sub">3 大考試 × 5 大書系，一點即套用篩選</p>
+        <div class="ivy-quick-grid quick-grid-wrap" id="quickGrid"></div>
+      </div>
+    </section>
+
+    <!-- 6. 淺灰底 × 白卡分頁書展區 -->
+    <section class="ivy-band" id="showcase" aria-labelledby="showcaseHeading">
+      <div class="ivy-container">
+        <div class="showcase-head">
+          <h2 class="ivy-section-title" id="showcaseHeading">精選書展</h2>
+          <span class="showcase-note" id="showcaseNote">28 本著作・21 位名師</span>
+        </div>
+
+        <div class="showcase-toolbar">
+          <div class="ivy-tabs" id="showcaseTabs" role="tablist" aria-label="書展分類">
+            <button type="button" class="ivy-tab active" role="tab" data-tab="全部" aria-selected="true">全部</button>
+            <button type="button" class="ivy-tab" role="tab" data-tab="高普考" aria-selected="false">高普考</button>
+            <button type="button" class="ivy-tab" role="tab" data-tab="不動產經紀人" aria-selected="false">不動產經紀人</button>
+            <button type="button" class="ivy-tab" role="tab" data-tab="地政士" aria-selected="false">地政士</button>
+            <button type="button" class="ivy-tab" role="tab" data-tab="依老師分組" aria-selected="false">依老師分組</button>
+          </div>
+
+          <div class="teacher-strip-wrap">
+            <button type="button" class="teacher-strip-toggle" id="teacherStripToggle" aria-expanded="true" aria-controls="teacherChips">
+              <span aria-hidden="true">👤</span>
+              <span>21 位老師快速點選</span>
+              <span class="toggle-hint"><span id="teacherToggleText">收合</span> <span class="caret" aria-hidden="true">▾</span></span>
+            </button>
+            <div class="ivy-teacher-strip" id="teacherChips"></div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="filter-group">
+              <span class="filter-label">分類</span>
+              <div class="pill-row" id="categoryPills"></div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">書系</span>
+              <div class="pill-row" id="seriesPills"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-summary" id="resultSummary" aria-live="polite"></div>
+        <div id="resultsContainer"></div>
+      </div>
+    </section>
+
+    <!-- 7. 湖水綠→藍紫漸層名師推薦 -->
+    <section class="ivy-gradient-band" aria-labelledby="featuredHeading">
+      <div class="ivy-container">
+        <h2 class="ivy-section-title" id="featuredHeading">21 位合作名師精選</h2>
+        <p class="ivy-section-sub">點擊名師卡片，立即篩選該師全部著作</p>
+        <div class="ivy-teacher-cards" id="featuredTeachers"></div>
+        <div class="band-more">
+          <button type="button" class="ivy-btn ivy-btn-gold ivy-btn-sm" id="moreTeachersBtn">顯示全部 21 位名師</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. 頁尾 + 懸浮小幫手 -->
+  <footer class="ivy-footer">
+    <div class="ivy-footer-inner">
+      <div>
+        <div class="footer-brand">知識達・MBA 網路書城</div>
+        <div class="footer-meta">收錄 28 本公職／證照名師用書・21 位合作名師・資料來源 ec.ibrain.com.tw</div>
+      </div>
+      <nav class="footer-links" aria-label="頁尾連結">
+        <a href="./index.html">前台找書</a>
+        <a href="./admin.html">後台管理</a>
+        <a href="./line-simulator.html">LINE 模擬器</a>
+        <a href="https://ec.ibrain.com.tw/" target="_blank" rel="noopener noreferrer">知識達購課館</a>
+      </nav>
+    </div>
+  </footer>
+
+  <a class="ivy-float-helper" href="./line-simulator.html" aria-label="開啟 LINE 找書小幫手">
+    <span aria-hidden="true">💬</span> LINE 找書小幫手
+  </a>
+
+  <script>
+    const BOOKS = 
+[
+  {
+    "bkid": "15502",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "圖說關聯記憶",
+    "subject": "公共政策",
+    "title": "公共政策圖說關聯記憶",
+    "teacherRaw": "高維奇",
+    "teachers": [
+      "高維奇"
+    ],
+    "code": "68MG100102",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2022/5",
+    "memberPrice": 360,
+    "listPrice": 400,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG100102.gif",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=15502"
+  },
+  {
+    "bkid": "13716",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "圖說關聯記憶",
+    "subject": "民法總則",
+    "title": "民法總則圖說關聯記憶",
+    "teacherRaw": "于捷",
+    "teachers": [
+      "于捷"
+    ],
+    "code": "68MG100201",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2021/9",
+    "memberPrice": 405,
+    "listPrice": 450,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG100201.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=13716"
+  },
+  {
+    "bkid": "16078",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "圖說關聯記憶",
+    "subject": "行政學(概要)",
+    "title": "行政學（概要）圖說關聯記憶",
+    "teacherRaw": "高維奇",
+    "teachers": [
+      "高維奇"
+    ],
+    "code": "68MG100302",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2023/3",
+    "memberPrice": 540,
+    "listPrice": 600,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG100302.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=16078"
+  },
+  {
+    "bkid": "15503",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "圖說關聯記憶",
+    "subject": "公共管理(概要)",
+    "title": "公共管理（概要）圖說關聯記憶",
+    "teacherRaw": "伊舒曼",
+    "teachers": [
+      "伊舒曼"
+    ],
+    "code": "68MG100501",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2022/5",
+    "memberPrice": 432,
+    "listPrice": 480,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG100501.gif",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=15503"
+  },
+  {
+    "bkid": "13934",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "一本通完勝",
+    "subject": "公共管理(概要)",
+    "title": "公共管理（概要）學霸筆記書",
+    "teacherRaw": "文星",
+    "teachers": [
+      "文星"
+    ],
+    "code": "68MG101101",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2022/2",
+    "memberPrice": 432,
+    "listPrice": 480,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG101101.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=13934"
+  },
+  {
+    "bkid": "17030",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "一本通完勝",
+    "subject": "政治學(概要)",
+    "title": "政治學（概要）學霸筆記書",
+    "teacherRaw": "洪郡澤",
+    "teachers": [
+      "洪郡澤"
+    ],
+    "code": "68MG101202",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2024/6",
+    "memberPrice": 342,
+    "listPrice": 380,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG101202.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=17030"
+  },
+  {
+    "bkid": "15599",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "一本通完勝",
+    "subject": "現行考銓制度(概要)",
+    "title": "現行考銓制度（概要）學霸筆記書",
+    "teacherRaw": "林敏",
+    "teachers": [
+      "林敏"
+    ],
+    "code": "68MG101301",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2022/8",
+    "memberPrice": 405,
+    "listPrice": 450,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG101301.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=15599"
+  },
+  {
+    "bkid": "15891",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "一本通完勝",
+    "subject": "行政法(概要)",
+    "title": "行政法（概要）學霸筆記書",
+    "teacherRaw": "柯龍",
+    "teachers": [
+      "柯龍"
+    ],
+    "code": "68MG101501",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2023/3",
+    "memberPrice": 612,
+    "listPrice": 680,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG101501.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=15891"
+  },
+  {
+    "bkid": "16572",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "一本通完勝",
+    "subject": "行政法(概要)(I)",
+    "title": "行政法（概要）(I)學霸筆記書",
+    "teacherRaw": "童律師",
+    "teachers": [
+      "童律師"
+    ],
+    "code": "68MG101701",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2024/2",
+    "memberPrice": 495,
+    "listPrice": 550,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG101701.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=16572"
+  },
+  {
+    "bkid": "16573",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "一本通完勝",
+    "subject": "行政法(概要)(Ⅱ)",
+    "title": "行政法（概要）(Ⅱ)學霸筆記書",
+    "teacherRaw": "童律師",
+    "teachers": [
+      "童律師"
+    ],
+    "code": "68MG101801",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2024/2",
+    "memberPrice": 495,
+    "listPrice": 550,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG101801.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=16573"
+  },
+  {
+    "bkid": "18113",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "一本通完勝",
+    "subject": "土地法規(概要)(包括土地登記)",
+    "title": "土地法規（概要）（包括土地登記）學霸筆記書",
+    "teacherRaw": "瑞奇",
+    "teachers": [
+      "瑞奇"
+    ],
+    "code": "68MG101901",
+    "scope": "高普考．升等升資考",
+    "publisher": "知識達文化",
+    "pubDate": "2026/1",
+    "memberPrice": 495,
+    "listPrice": 550,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG101901.gif",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18113"
+  },
+  {
+    "bkid": "17055",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "狂作題本",
+    "subject": "公共政策",
+    "title": "公共政策狂作題本",
+    "teacherRaw": "高維奇",
+    "teachers": [
+      "高維奇"
+    ],
+    "code": "68MG102102",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2024/6",
+    "memberPrice": 495,
+    "listPrice": 550,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG102102.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=17055"
+  },
+  {
+    "bkid": "16099",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "狂作題本",
+    "subject": "行政學(概要)選擇題",
+    "title": "行政學（概要）選擇題狂作題本",
+    "teacherRaw": "高維奇",
+    "teachers": [
+      "高維奇"
+    ],
+    "code": "68MG102601",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2023/4",
+    "memberPrice": 585,
+    "listPrice": 650,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG102601.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=16099"
+  },
+  {
+    "bkid": "17029",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "狂作題本",
+    "subject": "政治學(概要)",
+    "title": "政治學（概要）狂作題本",
+    "teacherRaw": "舒宸",
+    "teachers": [
+      "舒宸"
+    ],
+    "code": "68MG102502",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2024/6",
+    "memberPrice": 450,
+    "listPrice": 500,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG102502.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=17029"
+  },
+  {
+    "bkid": "16479",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "狂作題本",
+    "subject": "憲法",
+    "title": "憲法狂作題本",
+    "teacherRaw": "周珖",
+    "teachers": [
+      "周珖"
+    ],
+    "code": "68MG102201",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2023/11",
+    "memberPrice": 612,
+    "listPrice": 680,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG102201.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=16479"
+  },
+  {
+    "bkid": "18037",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "狂作題本",
+    "subject": "公共人力資源管理(概要)",
+    "title": "公共人力資源管理（概要）狂作題本",
+    "teacherRaw": "成希",
+    "teachers": [
+      "成希"
+    ],
+    "code": "68MG102802",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2025/10",
+    "memberPrice": 585,
+    "listPrice": 650,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG102802.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18037"
+  },
+  {
+    "bkid": "17799",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "狂作題本",
+    "subject": "社會學",
+    "title": "社會學狂作題本",
+    "teacherRaw": "舒茲",
+    "teachers": [
+      "舒茲"
+    ],
+    "code": "68MG102301",
+    "scope": "高普考．調查人員．地方特考",
+    "publisher": "知識達文化",
+    "pubDate": "2025/4",
+    "memberPrice": 450,
+    "listPrice": 500,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG102301.gif",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=17799"
+  },
+  {
+    "bkid": "18594",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "決戰30天",
+    "subject": "政治學(概要)申選必勝秘笈",
+    "title": "決戰30天—政治學（概要）申選必勝秘笈",
+    "teacherRaw": "萊恩",
+    "teachers": [
+      "萊恩"
+    ],
+    "code": "68MG120201",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2026/6",
+    "memberPrice": 522,
+    "listPrice": 580,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG120201.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18594"
+  },
+  {
+    "bkid": "18015",
+    "category": "證照考用書",
+    "exam": "不動產經紀人",
+    "series": "學霸筆記書",
+    "subject": "不動產估價概要",
+    "title": "不動產估價概要學霸筆記書",
+    "teacherRaw": "楊飛凡",
+    "teachers": [
+      "楊飛凡"
+    ],
+    "code": "68MC200502",
+    "scope": "不動產經紀人",
+    "publisher": "知識達文化",
+    "pubDate": "2025/9",
+    "memberPrice": 495,
+    "listPrice": 550,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC200502.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18015"
+  },
+  {
+    "bkid": "17856",
+    "category": "證照考用書",
+    "exam": "不動產經紀人",
+    "series": "學霸筆記書",
+    "subject": "土地法與土地相關稅法概要",
+    "title": "土地法與土地相關稅法概要學霸筆記書",
+    "teacherRaw": "時旭",
+    "teachers": [
+      "時旭"
+    ],
+    "code": "68MC200101",
+    "scope": "不動產經紀人",
+    "publisher": "知識達文化",
+    "pubDate": "2025/5",
+    "memberPrice": 585,
+    "listPrice": 650,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC200101.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=17856"
+  },
+  {
+    "bkid": "18748",
+    "category": "證照考用書",
+    "exam": "不動產經紀人",
+    "series": "學霸筆記書",
+    "subject": "民法概要",
+    "title": "民法概要學霸筆記書",
+    "teacherRaw": "雅晴",
+    "teachers": [
+      "雅晴"
+    ],
+    "code": "68MC200301",
+    "scope": "不動產經紀人",
+    "publisher": "知識達文化",
+    "pubDate": "2026/9",
+    "memberPrice": 522,
+    "listPrice": 580,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC200301.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18748"
+  },
+  {
+    "bkid": "17887",
+    "category": "證照考用書",
+    "exam": "不動產經紀人",
+    "series": "狂作題本",
+    "subject": "不動產估價概要",
+    "title": "不動產估價概要狂作題本",
+    "teacherRaw": "周尚宇",
+    "teachers": [
+      "周尚宇"
+    ],
+    "code": "68MC210101",
+    "scope": "不動產經紀人",
+    "publisher": "知識達文化",
+    "pubDate": "2025/6",
+    "memberPrice": 495,
+    "listPrice": 550,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC210101.gif",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=17887"
+  },
+  {
+    "bkid": "18330",
+    "category": "證照考用書",
+    "exam": "不動產經紀人",
+    "series": "決戰30天",
+    "subject": "不動產估價概要",
+    "title": "決戰30天─不動產估價概要",
+    "teacherRaw": "楊皓",
+    "teachers": [
+      "楊皓"
+    ],
+    "code": "68MC230102",
+    "scope": "不動產經紀人",
+    "publisher": "知識達文化",
+    "pubDate": "2026/4",
+    "memberPrice": 450,
+    "listPrice": 500,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC230102.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18330"
+  },
+  {
+    "bkid": "18331",
+    "category": "證照考用書",
+    "exam": "不動產經紀人",
+    "series": "決戰30天",
+    "subject": "不動產經紀相關法規概要",
+    "title": "決戰30天—不動產經紀相關法規概要",
+    "teacherRaw": "卉贏",
+    "teachers": [
+      "卉贏"
+    ],
+    "code": "68MC230202",
+    "scope": "不動產經紀人",
+    "publisher": "知識達文化",
+    "pubDate": "2026/4",
+    "memberPrice": 450,
+    "listPrice": 500,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC230202.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18331"
+  },
+  {
+    "bkid": "17997",
+    "category": "證照考用書",
+    "exam": "地政士",
+    "series": "學霸筆記書",
+    "subject": "土地稅法規",
+    "title": "土地稅法規學霸筆記書",
+    "teacherRaw": "松阪 微晟",
+    "teachers": [
+      "松阪 微晟"
+    ],
+    "code": "68MC100203",
+    "scope": "地政士",
+    "publisher": "知識達文化",
+    "pubDate": "2025/8",
+    "memberPrice": 540,
+    "listPrice": 600,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC100203.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=17997"
+  },
+  {
+    "bkid": "18036",
+    "category": "證照考用書",
+    "exam": "地政士",
+    "series": "學霸筆記書",
+    "subject": "土地法規",
+    "title": "土地法規學霸筆記書",
+    "teacherRaw": "時旭",
+    "teachers": [
+      "時旭"
+    ],
+    "code": "68MC100103",
+    "scope": "地政士",
+    "publisher": "知識達文化",
+    "pubDate": "2025/10",
+    "memberPrice": 540,
+    "listPrice": 600,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC100103.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18036"
+  },
+  {
+    "bkid": "18087",
+    "category": "證照考用書",
+    "exam": "地政士",
+    "series": "學霸筆記書",
+    "subject": "民法概要與信託法概要",
+    "title": "民法概要與信託法概要學霸筆記書",
+    "teacherRaw": "雅晴",
+    "teachers": [
+      "雅晴"
+    ],
+    "code": "68MC100502",
+    "scope": "地政士",
+    "publisher": "知識達文化",
+    "pubDate": "2025/12",
+    "memberPrice": 540,
+    "listPrice": 600,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC100502.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18087"
+  },
+  {
+    "bkid": "18758",
+    "category": "證照考用書",
+    "exam": "地政士",
+    "series": "學霸筆記書",
+    "subject": "土地登記實務",
+    "title": "土地登記實務學霸筆記書",
+    "teacherRaw": "時旭",
+    "teachers": [
+      "時旭"
+    ],
+    "code": "68MC100601",
+    "scope": "地政士",
+    "publisher": "知識達文化",
+    "pubDate": "2026/10",
+    "memberPrice": 585,
+    "listPrice": 650,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC100601.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18758"
+  }
+];
+
+    const state = {
+      query: "",
+      scope: "all",
+      selectedTeacher: "",
+      category: "全部",
+      exam: "全部",
+      series: "全部",
+      viewMode: "cards",
+      tab: "全部",
+      showAllTeachers: false,
+    };
+
+    /* ---------- 名師統計（沿用原始資料結構） ---------- */
+    const teacherMap = new Map();
+    BOOKS.forEach((book) => {
+      book.teachers.forEach((t) => {
+        teacherMap.set(t, (teacherMap.get(t) || 0) + 1);
+      });
+    });
+    const ALL_TEACHERS = Array.from(teacherMap.entries()).sort((a, b) => {
+      if (b[1] !== a[1]) return b[1] - a[1];
+      return a[0].localeCompare(b[0], "zh-Hant");
+    });
+
+    const CATEGORIES = ["全部", "公職考用書", "證照考用書"];
+    const SERIES = ["全部", "圖說關聯記憶", "一本通完勝", "狂作題本", "決戰30天", "學霸筆記書"];
+
+    const QUICK_ENTRIES = [
+      { type: "exam", value: "高普考", icon: "🏛️", title: "高普考", sub: "高考三級・普考・各類特考", tone: "" },
+      { type: "exam", value: "不動產經紀人", icon: "🏠", title: "不動產經紀人", sub: "專技普考證照", tone: "gold" },
+      { type: "exam", value: "地政士", icon: "📜", title: "地政士", sub: "土地登記・土地法規", tone: "blue" },
+      { type: "series", value: "圖說關聯記憶", icon: "🧠", title: "圖說關聯記憶", sub: "圖像化記憶體系", tone: "" },
+      { type: "series", value: "一本通完勝", icon: "📘", title: "一本通完勝", sub: "重點統整一次到位", tone: "blue" },
+      { type: "series", value: "狂作題本", icon: "✍️", title: "狂作題本", sub: "大量題型演練", tone: "gold" },
+      { type: "series", value: "決戰30天", icon: "⏱️", title: "決戰30天", sub: "考前衝刺計畫", tone: "" },
+      { type: "series", value: "學霸筆記書", icon: "📝", title: "學霸筆記書", sub: "高分筆記濃縮", tone: "blue" },
+    ];
+
+    /* ---------- DOM 參照 ---------- */
+    const searchForm = document.getElementById("searchForm");
+    const searchInput = document.getElementById("searchInput");
+    const searchScope = document.getElementById("searchScope");
+    const teacherChipsEl = document.getElementById("teacherChips");
+    const teacherStripToggle = document.getElementById("teacherStripToggle");
+    const teacherToggleText = document.getElementById("teacherToggleText");
+    const categoryPillsEl = document.getElementById("categoryPills");
+    const seriesPillsEl = document.getElementById("seriesPills");
+    const resultSummaryEl = document.getElementById("resultSummary");
+    const resultsContainerEl = document.getElementById("resultsContainer");
+    const showcaseTabs = document.getElementById("showcaseTabs");
+    const quickGrid = document.getElementById("quickGrid");
+    const featuredTeachersEl = document.getElementById("featuredTeachers");
+    const moreTeachersBtn = document.getElementById("moreTeachersBtn");
+    const promoBar = document.getElementById("promoBar");
+    const promoClose = document.getElementById("promoClose");
+
+    /* ---------- 文字安全工具 ---------- */
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // 僅允許 http/https 絕對網址，其餘一律回空字串（F-07 修復）
+    function safeUrl(url) {
+      const raw = String(url ?? "").trim();
+      if (!/^https?:\/\//i.test(raw)) return "";
+      try {
+        const parsed = new URL(raw);
+        return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "";
+      } catch (_err) {
+        return "";
+      }
+    }
+
+    // 先在原始文字上切段，再逐段跳脫，避免切斷 HTML 實體（F-08 修復）
+    function highlight(text, query) {
+      const raw = String(text ?? "");
+      const q = String(query ?? "").trim();
+      if (!q) return escapeHtml(raw);
+
+      const escapedQuery = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      let matcher;
+      try {
+        matcher = new RegExp(escapedQuery, "gi");
+      } catch (_err) {
+        return escapeHtml(raw);
+      }
+
+      let html = "";
+      let cursor = 0;
+      let match = matcher.exec(raw);
+      while (match !== null) {
+        if (match[0] === "") {
+          matcher.lastIndex += 1;
+          match = matcher.exec(raw);
+          continue;
+        }
+        html += escapeHtml(raw.slice(cursor, match.index));
+        html += `<mark>${escapeHtml(match[0])}</mark>`;
+        cursor = match.index + match[0].length;
+        match = matcher.exec(raw);
+      }
+      html += escapeHtml(raw.slice(cursor));
+      return html;
+    }
+
+    function normalizeText(s) {
+      return String(s || "").toLowerCase().replace(/\s+/g, "");
+    }
+
+    function formatDiscount(memberPrice, listPrice) {
+      const member = Number(memberPrice);
+      const list = Number(listPrice);
+      if (!Number.isFinite(member) || !Number.isFinite(list) || list <= 0 || member <= 0) return "";
+      const zhe = Math.round((member / list) * 100) / 10;
+      if (zhe >= 10) return "";
+      return `${Number.isInteger(zhe) ? zhe : zhe.toFixed(1)}折`;
+    }
+
+    function scrollToShowcase() {
+      const target = document.getElementById("showcase");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    /* ---------- 篩選邏輯 ---------- */
+    function getFilteredBooks() {
+      const q = normalizeText(state.query);
+      return BOOKS.filter((b) => {
+        if (state.selectedTeacher && !b.teachers.includes(state.selectedTeacher)) {
+          return false;
+        }
+        if (state.category !== "全部" && b.category !== state.category) {
+          return false;
+        }
+        if (state.exam !== "全部" && b.exam !== state.exam) {
+          return false;
+        }
+        if (state.series !== "全部" && b.series !== state.series) {
+          return false;
+        }
+        if (!q) return true;
+
+        if (state.scope === "teacher") {
+          return normalizeText([b.teacherRaw, ...b.teachers].join(" ")).includes(q);
+        }
+        if (state.scope === "title") {
+          return normalizeText([b.title, b.subject, b.series, b.code].join(" ")).includes(q);
+        }
+        const haystack = normalizeText(
+          [b.teacherRaw, ...b.teachers, b.title, b.subject, b.series, b.exam, b.category, b.code, b.scope].join(" ")
+        );
+        return haystack.includes(q);
+      });
+    }
+
+    /* ---------- 篩選 UI ---------- */
+    function renderTeacherChips() {
+      teacherChipsEl.innerHTML = ALL_TEACHERS.map(([name, count]) => {
+        const active = state.selectedTeacher === name ? " active" : "";
+        const pressed = state.selectedTeacher === name ? "true" : "false";
+        return `
+          <button type="button" class="ivy-teacher-chip${active}" data-teacher="${escapeHtml(name)}" aria-pressed="${pressed}">
+            <span>${escapeHtml(name)}</span>
+            <span class="chip-count">${count}</span>
+          </button>
+        `;
+      }).join("");
+
+      teacherChipsEl.querySelectorAll(".ivy-teacher-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = btn.getAttribute("data-teacher");
+          state.selectedTeacher = state.selectedTeacher === t ? "" : t;
+          render();
+        });
+      });
+    }
+
+    function renderFilterPills(container, items, currentValue, onSelect) {
+      container.innerHTML = items.map((item) => {
+        const active = currentValue === item ? " active" : "";
+        const pressed = currentValue === item ? "true" : "false";
+        return `<button type="button" class="pill${active}" data-val="${escapeHtml(item)}" aria-pressed="${pressed}">${escapeHtml(item)}</button>`;
+      }).join("");
+
+      container.querySelectorAll(".pill").forEach((btn) => {
+        btn.addEventListener("click", () => onSelect(btn.getAttribute("data-val")));
+      });
+    }
+
+    /* ---------- 書卡 ---------- */
+    function buildBookCardHtml(book, index) {
+      const q = state.query.trim();
+      const url = safeUrl(book.url);
+      const cover = safeUrl(book.cover);
+      const badge = `#${String(index + 1).padStart(2, "0")}`;
+
+      const teacherButtons = book.teachers
+        .map(
+          (t) =>
+            `<button type="button" class="ivy-teacher-link" data-pick-teacher="${escapeHtml(t)}" title="篩選 ${escapeHtml(t)} 老師的著作">👤 ${highlight(t, q)}</button>`
+        )
+        .join("");
+
+      const titleInner = highlight(book.title, q);
+      const titleHtml = url
+        ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${titleInner}</a>`
+        : titleInner;
+
+      const coverHtml = cover
+        ? `<img class="ivy-book-cover" src="${escapeHtml(cover)}" alt="${escapeHtml(book.title)} 封面" loading="lazy" decoding="async" />`
+        : "";
+
+      const discount = formatDiscount(book.memberPrice, book.listPrice);
+      const priceHtml = Number.isFinite(Number(book.memberPrice))
+        ? `<span class="ivy-price-member">$${escapeHtml(book.memberPrice)}</span>`
+        : `<span class="ivy-price-member">洽詢</span>`;
+      const listPriceHtml = book.listPrice
+        ? `<span class="ivy-price-list">定價 $${escapeHtml(book.listPrice)}</span>`
+        : "";
+      const ctaHtml = url
+        ? `<a class="ivy-book-cta" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">前往購課館 →</a>`
+        : `<span class="ivy-book-cta is-disabled">暫無連結</span>`;
+
+      return `
+        <article class="ivy-book-card">
+          <div class="ivy-book-cover-wrap${cover ? "" : " is-broken"}">
+            <span class="ivy-book-badge">${escapeHtml(badge)}</span>
+            ${coverHtml}
+            <div class="book-cover-fallback" aria-hidden="true">${escapeHtml(book.subject || book.title)}</div>
+          </div>
+          <div class="ivy-book-body">
+            <div class="ivy-book-meta">
+              <span class="ivy-tag">${escapeHtml(book.exam)}</span>
+              <span class="ivy-tag">${escapeHtml(book.series)}</span>
+            </div>
+            <h3 class="ivy-book-title">${titleHtml}</h3>
+            <div>${teacherButtons}</div>
+            <div class="book-sub">
+              適用：${highlight(book.scope || book.exam, q)}<br />
+              出版：${escapeHtml(book.pubDate || "—")} ・ 品號：${highlight(book.code || "—", q)}
+            </div>
+            <div class="ivy-book-footer">
+              ${priceHtml}
+              ${discount ? `<span class="ivy-price-discount">${escapeHtml(discount)}</span>` : ""}
+              ${listPriceHtml}
+            </div>
+            ${ctaHtml}
+          </div>
+        </article>
+      `;
+    }
+
+    function bindCardInteractions() {
+      resultsContainerEl.querySelectorAll("[data-pick-teacher]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = btn.getAttribute("data-pick-teacher");
+          state.selectedTeacher = state.selectedTeacher === t ? "" : t;
+          render();
+          scrollToShowcase();
+        });
+      });
+
+      resultsContainerEl.querySelectorAll(".ivy-book-cover").forEach((img) => {
+        const markBroken = () => {
+          img.classList.add("is-broken");
+          const wrap = img.closest(".ivy-book-cover-wrap");
+          if (wrap) wrap.classList.add("is-broken");
+        };
+        img.addEventListener("error", markBroken, { once: true });
+        if (img.complete && img.naturalWidth === 0) markBroken();
+      });
+    }
+
+    /* ---------- 名師推薦區 ---------- */
+    function getTeacherExams(name) {
+      const exams = new Set();
+      BOOKS.forEach((book) => {
+        if (book.teachers.includes(name)) exams.add(book.exam);
+      });
+      return Array.from(exams);
+    }
+
+    function renderFeaturedTeachers() {
+      const list = state.showAllTeachers ? ALL_TEACHERS : ALL_TEACHERS.slice(0, 8);
+      featuredTeachersEl.innerHTML = list
+        .map(([name, count]) => {
+          const examTags = getTeacherExams(name)
+            .map((exam) => `<span class="exam-tag">${escapeHtml(exam)}</span>`)
+            .join("");
+          return `
+            <button type="button" class="ivy-teacher-card" data-featured-teacher="${escapeHtml(name)}">
+              <span class="ivy-teacher-name">${escapeHtml(name)}</span>
+              <span class="ivy-teacher-count">${count} 本著作</span>
+              <span class="ivy-teacher-exams">${examTags}</span>
+              <span class="teacher-card-cta">查看全部 →</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      featuredTeachersEl.querySelectorAll("[data-featured-teacher]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedTeacher = btn.getAttribute("data-featured-teacher");
+          state.query = "";
+          searchInput.value = "";
+          state.category = "全部";
+          state.exam = "全部";
+          state.series = "全部";
+          state.viewMode = "cards";
+          state.tab = "全部";
+          render();
+          scrollToShowcase();
+        });
+      });
+
+      moreTeachersBtn.textContent = state.showAllTeachers
+        ? "僅顯示前 8 位名師"
+        : `顯示全部 ${ALL_TEACHERS.length} 位名師`;
+    }
+
+    function renderQuickGrid() {
+      quickGrid.innerHTML = QUICK_ENTRIES.map((entry) => {
+        const tone = entry.tone ? ` ${entry.tone}` : "";
+        return `
+          <button type="button" class="ivy-quick-item${tone}" data-quick-type="${entry.type}" data-quick-value="${escapeHtml(entry.value)}">
+            <span class="ivy-quick-icon" aria-hidden="true">${entry.icon}</span>
+            <span class="ivy-quick-text">
+              <span class="ivy-quick-title">${escapeHtml(entry.title)}</span>
+              <span class="ivy-quick-sub">${escapeHtml(entry.sub)}</span>
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      quickGrid.querySelectorAll("[data-quick-type]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const type = btn.getAttribute("data-quick-type");
+          const value = btn.getAttribute("data-quick-value");
+          if (type === "exam") {
+            applyTab(value);
+          } else {
+            state.series = value;
+            state.exam = "全部";
+            state.category = "全部";
+            state.viewMode = "cards";
+            state.tab = "全部";
+            render();
+          }
+          scrollToShowcase();
+        });
+      });
+    }
+
+    /* ---------- 篩選動作 ---------- */
+    function applyTab(tab) {
+      state.tab = tab;
+      if (tab === "依老師分組") {
+        state.viewMode = "grouped";
+        state.exam = "全部";
+        state.category = "全部";
+      } else {
+        state.viewMode = "cards";
+        state.exam = tab;
+        state.category = "全部";
+        if (tab === "全部") state.series = "全部";
+      }
+      render();
+    }
+
+    function applyCategory(value) {
+      state.category = value;
+      state.exam = "全部";
+      state.tab = "全部";
+      state.viewMode = "cards";
+      render();
+    }
+
+    function hasActiveFilters() {
+      return Boolean(
+        state.query.trim() ||
+          state.selectedTeacher ||
+          state.category !== "全部" ||
+          state.exam !== "全部" ||
+          state.series !== "全部"
+      );
+    }
+
+    function resetAll() {
+      state.query = "";
+      state.selectedTeacher = "";
+      state.category = "全部";
+      state.exam = "全部";
+      state.series = "全部";
+      state.viewMode = "cards";
+      state.tab = "全部";
+      searchInput.value = "";
+      render();
+    }
+
+    function setNavActive(el) {
+      document.querySelectorAll(".ivy-nav-item").forEach((item) => item.classList.remove("active"));
+      if (el) el.classList.add("active");
+    }
+
+    /* ---------- 主渲染 ---------- */
+    function render() {
+      renderTeacherChips();
+      renderFilterPills(categoryPillsEl, CATEGORIES, state.category, applyCategory);
+      renderFilterPills(seriesPillsEl, SERIES, state.series, (value) => {
+        state.series = value;
+        render();
+      });
+
+      showcaseTabs.querySelectorAll(".ivy-tab").forEach((tab) => {
+        const isActive = tab.getAttribute("data-tab") === state.tab;
+        tab.classList.toggle("active", isActive);
+        tab.setAttribute("aria-selected", String(isActive));
+      });
+
+      const filtered = getFilteredBooks();
+      const activeFilters = hasActiveFilters();
+
+      const activeBadges = [];
+      if (state.selectedTeacher) activeBadges.push(`老師：${state.selectedTeacher}`);
+      if (state.query.trim()) activeBadges.push(`關鍵字：「${state.query.trim()}」`);
+      if (state.category !== "全部") activeBadges.push(state.category);
+      if (state.exam !== "全部") activeBadges.push(state.exam);
+      if (state.series !== "全部") activeBadges.push(state.series);
+      const scopeLabel =
+        state.scope === "teacher" ? "（限老師姓名）" : state.scope === "title" ? "（限書名與書系）" : "";
+
+      resultSummaryEl.innerHTML = `
+        <span class="summary-text">找到 <strong>${filtered.length}</strong> 本書${
+          activeBadges.length ? `（${escapeHtml(activeBadges.join(" / "))}）` : ""
+        }${escapeHtml(scopeLabel)}</span>
+        ${activeFilters ? `<button type="button" class="reset-btn" id="resetAllBtn">重設全部篩選</button>` : ""}
+      `;
+
+      const resetBtn = document.getElementById("resetAllBtn");
+      if (resetBtn) resetBtn.addEventListener("click", resetAll);
+
+      if (filtered.length === 0) {
+        resultsContainerEl.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">🔍</div>
+            <h3>找不到符合條件的書籍</h3>
+            <p>請嘗試其他老師姓名、書名關鍵字，或重設分類與書系篩選。</p>
+            <button type="button" class="reset-btn" id="emptyResetBtn">重設全部篩選</button>
+          </div>
+        `;
+        document.getElementById("emptyResetBtn").addEventListener("click", resetAll);
+        return;
+      }
+
+      if (state.viewMode === "cards") {
+        resultsContainerEl.innerHTML = `<div class="ivy-book-grid">${filtered
+          .map((book, index) => buildBookCardHtml(book, index))
+          .join("")}</div>`;
+      } else {
+        const grouped = new Map();
+        filtered.forEach((book) => {
+          book.teachers.forEach((t) => {
+            if (!grouped.has(t)) grouped.set(t, []);
+            grouped.get(t).push(book);
+          });
+        });
+
+        const sortedGroups = Array.from(grouped.entries()).sort((a, b) => {
+          if (b[1].length !== a[1].length) return b[1].length - a[1].length;
+          return a[0].localeCompare(b[0], "zh-Hant");
+        });
+
+        resultsContainerEl.innerHTML = sortedGroups
+          .map(([teacher, books]) => {
+            const searchUrl = safeUrl(
+              `https://ec.ibrain.com.tw/Publish/www/search.asp?Col=3&keyword=${encodeURIComponent(teacher)}`
+            );
+            const extLink = searchUrl
+              ? `<a class="teacher-ext-link" href="${escapeHtml(searchUrl)}" target="_blank" rel="noopener noreferrer">在知識達官網搜尋「${escapeHtml(teacher)}」全部作品 →</a>`
+              : "";
+            return `
+              <div class="teacher-group">
+                <div class="teacher-group-header">
+                  <div class="teacher-group-name">
+                    <span>👤 ${highlight(teacher, state.query.trim())}</span>
+                    <span class="teacher-group-count">${books.length} 本書</span>
+                  </div>
+                  ${extLink}
+                </div>
+                <div class="ivy-book-grid">
+                  ${books.map((book, index) => buildBookCardHtml(book, index)).join("")}
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      bindCardInteractions();
+    }
+
+    /* ---------- 事件綁定 ---------- */
+    searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      state.query = searchInput.value;
+      render();
+      scrollToShowcase();
+    });
+
+    searchInput.addEventListener("input", (event) => {
+      state.query = event.target.value;
+      render();
+    });
+
+    searchScope.addEventListener("change", (event) => {
+      state.scope = event.target.value;
+      render();
+    });
+
+    showcaseTabs.querySelectorAll(".ivy-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        setNavActive(null);
+        applyTab(tab.getAttribute("data-tab"));
+      });
+    });
+
+    document.querySelectorAll(".ivy-nav-item[data-nav]").forEach((item) => {
+      item.addEventListener("click", () => {
+        const nav = item.getAttribute("data-nav");
+        if (nav === "all") {
+          resetAll();
+          setNavActive(item);
+        } else if (nav === "category") {
+          applyCategory(item.getAttribute("data-value"));
+          setNavActive(item);
+        } else if (nav === "grouped") {
+          applyTab("依老師分組");
+          setNavActive(item);
+        }
+        scrollToShowcase();
+      });
+    });
+
+    teacherStripToggle.addEventListener("click", () => {
+      const expanded = teacherStripToggle.getAttribute("aria-expanded") === "true";
+      teacherStripToggle.setAttribute("aria-expanded", String(!expanded));
+      teacherChipsEl.hidden = expanded;
+      teacherToggleText.textContent = expanded ? "展開" : "收合";
+    });
+
+    moreTeachersBtn.addEventListener("click", () => {
+      state.showAllTeachers = !state.showAllTeachers;
+      renderFeaturedTeachers();
+    });
+
+    promoClose.addEventListener("click", () => {
+      promoBar.classList.add("is-closed");
+    });
+
+    /* ---------- 初始資料 ---------- */
+    const countPublic = BOOKS.filter((b) => b.category === "公職考用書").length;
+    const countCert = BOOKS.filter((b) => b.category === "證照考用書").length;
+    document.getElementById("navCountAll").textContent = `${BOOKS.length}本`;
+    document.getElementById("navCountPublic").textContent = `${countPublic}本`;
+    document.getElementById("navCountCert").textContent = `${countCert}本`;
+    document.getElementById("navCountTeachers").textContent = `${ALL_TEACHERS.length}位`;
+    document.getElementById("promoBookCount").textContent = String(BOOKS.length);
+    document.getElementById("statBooks").textContent = String(BOOKS.length);
+    document.getElementById("statTeachers").textContent = String(ALL_TEACHERS.length);
+    document.getElementById("showcaseNote").textContent = `${BOOKS.length} 本著作・${ALL_TEACHERS.length} 位名師`;
+
+    renderQuickGrid();
+    renderFeaturedTeachers();
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知識達 LINE 聊天室模擬器</title>
+<link rel="stylesheet" href="/styles/ivy-theme.css">
+<style>
+  /* ===== 頁面專屬樣式（色彩統一走 ivy-theme.css 變數） ===== */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 20px;
+    padding: 20px 0 32px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--ivy-bg-white);
+    border: 1px solid var(--ivy-border);
+    border-radius: var(--ivy-radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--ivy-shadow-sm);
+  }
+  .panel-title {
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: var(--ivy-fs-md);
+    border-bottom: 1px solid var(--ivy-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* ---------- LINE 聊天室 ---------- */
+  .chat-header {
+    background: var(--ivy-teal);
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .chat-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .chat-header .name { font-weight: 700; }
+  .chat-header .status { font-size: 12px; opacity: 0.9; }
+  .chat-body {
+    flex: 1;
+    min-height: 420px;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 16px 12px;
+    background: #7494C0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msg-row { display: flex; gap: 8px; align-items: flex-end; }
+  .msg-row.user { justify-content: flex-end; }
+  .msg-avatar {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    background: #475569; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .bubble {
+    max-width: 78%;
+    padding: 9px 13px;
+    border-radius: 14px;
+    font-size: var(--ivy-fs-md);
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: 0 1px 1px rgba(0,0,0,0.12);
+  }
+  .msg-row.user .bubble { background: #D9F2EE; border-bottom-right-radius: 4px; }
+  .msg-row.bot .bubble {
+    background: var(--ivy-bg-white);
+    border-bottom-left-radius: 4px;
+    min-width: 120px;
+  }
+  .msg-time {
+    font-size: 10px;
+    color: rgba(255,255,255,0.85);
+    margin-top: 3px;
+    text-align: right;
+  }
+  .msg-row.user .msg-time { text-align: right; }
+  .msg-row.bot .msg-time { text-align: left; }
+
+  /* Flex carousel */
+  .flex-carousel {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 4px 2px 8px;
+    scroll-snap-type: x mandatory;
+  }
+  .flex-carousel::-webkit-scrollbar { height: 8px; }
+  .flex-carousel::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.25); border-radius: 4px; }
+  .flex-bubble {
+    flex: 0 0 240px;
+    scroll-snap-align: start;
+    background: var(--ivy-bg-white);
+    border: 1px solid var(--ivy-border);
+    border-radius: var(--ivy-radius);
+    overflow: hidden;
+    box-shadow: var(--ivy-shadow);
+    display: flex;
+    flex-direction: column;
+    font-size: var(--ivy-fs-sm);
+  }
+  .fb-hero {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    display: block;
+    background: var(--ivy-bg-band);
+  }
+  .fb-hero-fallback {
+    width: 100%; aspect-ratio: 3 / 4;
+    background: linear-gradient(135deg, #D1D5DB, #9CA3AF);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 40px;
+  }
+  .fb-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .fb-footer { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--ivy-border); }
+  .fb-text { line-height: 1.45; word-break: break-word; }
+  .fb-btn {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: var(--ivy-radius-sm);
+    font-size: var(--ivy-fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+  }
+  .fb-btn.primary { background: var(--ivy-teal); color: #fff; }
+  .fb-btn.primary:hover { background: var(--ivy-teal-hover); }
+  .fb-btn.secondary { background: var(--ivy-bg-band); color: var(--ivy-ink-soft); border: 1px solid var(--ivy-border); }
+  .fb-btn.secondary:hover { background: var(--ivy-border); }
+
+  /* Quick reply */
+  .quick-reply {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .qr-pill {
+    background: var(--ivy-bg-white);
+    border: 1px solid var(--ivy-teal);
+    color: var(--ivy-teal-ink);
+    border-radius: var(--ivy-radius-pill);
+    padding: 5px 14px;
+    font-size: var(--ivy-fs-sm);
+    cursor: pointer;
+    box-shadow: var(--ivy-shadow-sm);
+  }
+  .qr-pill:hover { background: var(--ivy-teal-soft); }
+
+  /* 輸入區 */
+  .chat-input {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #fff;
+    border-top: 1px solid var(--ivy-border);
+  }
+  .chat-input input {
+    flex: 1;
+    border: 1px solid var(--ivy-border);
+    border-radius: var(--ivy-radius-pill);
+    padding: 9px 16px;
+    font-size: var(--ivy-fs-md);
+    outline: none;
+  }
+  .chat-input input:focus { border-color: var(--ivy-teal); }
+  .chat-input button {
+    background: var(--ivy-teal);
+    color: #fff;
+    border: none;
+    border-radius: var(--ivy-radius-pill);
+    padding: 9px 22px;
+    font-size: var(--ivy-fs-md);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chat-input button:hover { background: var(--ivy-teal-hover); }
+  .chat-input button:disabled { background: #9CA3AF; cursor: not-allowed; }
+
+  /* 路由徽章列 */
+  .route-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 14px;
+    background: var(--ivy-bg-band);
+    border-top: 1px solid var(--ivy-border);
+    font-size: 12px;
+  }
+  .route-bar[hidden] { display: none; }
+  .route-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: var(--ivy-radius-pill);
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .route-badge.fast { background: var(--ivy-teal-soft); color: var(--ivy-teal-ink, #007A76); }
+  .route-badge.ai { background: #FFF4D6; color: #8A6D00; }
+  .route-badge.fb { background: #FDECEC; color: #C0392B; }
+  .route-tools { color: var(--ivy-muted); font-size: 11px; }
+  .route-reset {
+    margin-left: auto;
+    border: 1px solid var(--ivy-border);
+    background: #fff;
+    color: var(--ivy-muted);
+    border-radius: var(--ivy-radius-pill);
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .route-reset:hover { border-color: var(--ivy-teal); color: var(--ivy-teal); }
+
+  /* ---------- 右欄 ---------- */
+  .side { display: flex; flex-direction: column; gap: 16px; }
+  .health-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+    font-size: var(--ivy-fs-sm);
+    padding: 4px 0;
+  }
+  .health-grid dt { color: var(--ivy-muted); }
+  .health-grid dd { font-weight: 600; word-break: break-all; }
+  .badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: var(--ivy-radius-pill);
+    font-size: var(--ivy-fs-xs);
+    font-weight: 700;
+  }
+  .badge.ok { background: #D1FAE5; color: #065F46; }
+  .badge.warn { background: #FEF3C7; color: #92400E; }
+  .badge.err { background: #FEE2E2; color: #991B1B; }
+  .refresh-btn {
+    border: 1px solid var(--ivy-border);
+    background: var(--ivy-bg-white);
+    border-radius: var(--ivy-radius-sm);
+    padding: 5px 12px;
+    font-size: var(--ivy-fs-xs);
+    cursor: pointer;
+  }
+  .refresh-btn:hover { background: var(--ivy-bg-band); }
+  .test-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+  .test-btn {
+    border: 1px solid var(--ivy-teal);
+    background: var(--ivy-bg-white);
+    color: var(--ivy-teal-ink);
+    border-radius: var(--ivy-radius-pill);
+    padding: 6px 14px;
+    font-size: var(--ivy-fs-sm);
+    cursor: pointer;
+  }
+  .test-btn:hover { background: var(--ivy-teal-soft); }
+  .test-btn.follow { background: var(--ivy-gold); border-color: var(--ivy-gold); color: #5C4400; }
+  .test-btn.follow:hover { background: #F0BC3F; }
+  .json-viewer {
+    margin: 0 16px 16px;
+    padding: 14px;
+    max-height: 380px;
+    overflow: auto;
+    background: #0F172A;
+    color: #E2E8F0;
+    border-radius: var(--ivy-radius);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .json-empty { color: #64748B; font-style: italic; }
+  .hint { font-size: var(--ivy-fs-xs); color: var(--ivy-muted); padding: 0 16px 12px; }
+</style>
+</head>
+<body>
+
+<!-- 頂部公告列 -->
+<div class="ivy-promo-bar" id="promo-bar">
+  <span class="ivy-promo-text">📚 收錄 28 本公職／證照名師用書・21 位合作老師，LINE Bot 同步找書</span>
+  <button type="button" class="ivy-promo-close" id="promo-close" aria-label="關閉公告">×</button>
+</div>
+
+<!-- 純白電商頁首 -->
+<header class="ivy-header">
+  <div class="ivy-header-inner">
+    <a class="ivy-logo" href="/">知識達<small>DEPEND ON TEACHER BOOKS</small></a>
+    <div class="ivy-header-actions">
+      <a class="ivy-circle-btn gold" href="/admin">
+        <span class="ivy-circle" aria-hidden="true">⚙️</span>
+        <span class="ivy-circle-label">後台管理</span>
+      </a>
+      <a class="ivy-circle-btn blue" href="/line-simulator.html">
+        <span class="ivy-circle" aria-hidden="true">💬</span>
+        <span class="ivy-circle-label">LINE 模擬器</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- 單行主導覽列 -->
+<nav class="ivy-nav" aria-label="主要導覽">
+  <div class="ivy-nav-inner">
+    <a class="ivy-nav-item" href="/">全部書目</a>
+    <a class="ivy-nav-item" href="/admin">後台管理</a>
+    <a class="ivy-nav-item active" href="/line-simulator.html" aria-current="page">LINE 模擬器<span class="ivy-nav-pill">LIVE</span></a>
+  </div>
+</nav>
+
+<main class="ivy-container">
+<div class="layout">
+  <!-- 左欄：LINE 聊天室 -->
+  <section class="panel" aria-label="LINE 聊天室模擬器">
+    <div class="chat-header">
+      <div class="chat-avatar">📖</div>
+      <div>
+        <div class="name">知識達依老師找書</div>
+        <div class="status" id="chat-status">官方帳號</div>
+      </div>
+    </div>
+    <div class="chat-body" id="chat-body" aria-live="polite"></div>
+    <div class="route-bar" id="route-bar" hidden>
+      <span class="route-badge fast" id="route-badge"></span>
+      <span class="route-tools" id="route-tools"></span>
+      <button type="button" class="route-reset" id="reset-memory" title="清除伺服器端對話記憶">🧹 清除對話記憶</button>
+    </div>
+    <form class="chat-input" id="chat-form">
+      <input type="text" id="chat-input" placeholder="輸入老師姓名或關鍵字…" autocomplete="off" maxlength="200">
+      <button type="submit" id="send-btn">送出</button>
+    </form>
+  </section>
+
+  <!-- 右欄：健康檢查 + 一鍵測試 + JSON 檢視 -->
+  <aside class="side">
+    <div class="panel">
+      <div class="panel-title">
+        <span>🔌 Webhook 連線健檢</span>
+        <button class="refresh-btn" id="health-refresh" type="button">重新整理</button>
+      </div>
+      <dl class="health-grid" id="health-grid">
+        <dt>狀態</dt><dd id="h-status">檢查中…</dd>
+        <dt>書籍數</dt><dd id="h-books">—</dd>
+        <dt>老師數</dt><dd id="h-teachers">—</dd>
+        <dt>Channel Secret</dt><dd id="h-secret">—</dd>
+        <dt>Access Token</dt><dd id="h-token">—</dd>
+        <dt>Dry Run</dt><dd id="h-dryrun">—</dd>
+      </dl>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>⚡ 一鍵測試</span></div>
+      <div class="test-buttons" id="test-buttons"></div>
+      <p class="hint">「歡迎訊息」模擬 LINE follow 事件；其餘按鈕以文字訊息送出 <code>/api/line/simulate</code>。</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>📦 LINE Reply JSON Payload</span></div>
+      <pre class="json-viewer" id="json-viewer"><span class="json-empty">尚無資料 — 送出測試後顯示回應</span></pre>
+    </div>
+  </aside>
+</div>
+</main>
+
+<footer class="ivy-footer">
+  <div class="ivy-footer-inner">
+    <span>知識達依老師找書・LINE 聊天室模擬器</span>
+    <span>Webhook：<code>/webhook/line</code>・模擬 API：<code>/api/line/simulate</code></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* 公告列關閉 */
+  var promoClose = document.getElementById('promo-close');
+  if (promoClose) {
+    promoClose.addEventListener('click', function () {
+      var bar = document.getElementById('promo-bar');
+      if (bar) bar.style.display = 'none';
+    });
+  }
+
+  /* ---------- XSS 防護：所有動態字串一律 escape ---------- */
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  /* URL scheme 白名單：僅允許 http/https，阻擋 javascript: 等協定 */
+  function safeUrl(value) {
+    var url = String(value == null ? '' : value).trim();
+    return /^https?:\/\//i.test(url) ? url : '';
+  }
+
+  var chatBody = document.getElementById('chat-body');
+  var chatForm = document.getElementById('chat-form');
+  var chatInput = document.getElementById('chat-input');
+  var sendBtn = document.getElementById('send-btn');
+  var jsonViewer = document.getElementById('json-viewer');
+  var chatStatus = document.getElementById('chat-status');
+  var routeBar = document.getElementById('route-bar');
+  var routeBadge = document.getElementById('route-badge');
+  var routeTools = document.getElementById('route-tools');
+  var resetMemoryBtn = document.getElementById('reset-memory');
+
+  // 模擬器固定 userId，讓多輪對話記憶可重現
+  var SIM_USER_ID = 'sim-user-0001';
+
+  var SIZE_MAP = {
+    xxs: '10px', xs: '11px', sm: '13px', md: '15px',
+    lg: '17px', xl: '20px', xxl: '24px', '3xl': '30px', '4xl': '36px', '5xl': '44px'
+  };
+  var WEIGHT_MAP = { regular: '400', bold: '700' };
+  var DECORATION_MAP = { 'line-through': 'line-through', underline: 'underline' };
+
+  function nowTime() {
+    var d = new Date();
+    function p(n) { return String(n).padStart(2, '0'); }
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function scrollChat() {
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  /* ---------- 訊息 DOM ---------- */
+  function bubbleShell(role, innerHtml) {
+    var row = document.createElement('div');
+    row.className = 'msg-row ' + role;
+    var avatar = document.createElement('div');
+    avatar.className = 'msg-avatar';
+    avatar.textContent = role === 'user' ? '我' : '📖';
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;flex-direction:column;min-width:0;max-width:82%';
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.innerHTML = innerHtml;
+    var time = document.createElement('div');
+    time.className = 'msg-time';
+    time.textContent = nowTime();
+    wrap.appendChild(bubble);
+    wrap.appendChild(time);
+    row.appendChild(role === 'user' ? wrap : avatar);
+    row.appendChild(role === 'user' ? avatar : wrap);
+    return row;
+  }
+
+  function renderTextMessage(msg) {
+    var row = bubbleShell('bot', esc(msg.text));
+    if (msg.quickReply && Array.isArray(msg.quickReply.items)) {
+      var qr = document.createElement('div');
+      qr.className = 'quick-reply';
+      msg.quickReply.items.forEach(function (item) {
+        var action = item.action || {};
+        var label = action.label || '';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'qr-pill';
+        btn.textContent = label;
+        btn.addEventListener('click', function () {
+          if (action.type === 'postback') {
+            sendSimulate({ postbackData: action.data || '' });
+          } else {
+            sendSimulate({ text: action.text || label });
+          }
+        });
+        qr.appendChild(btn);
+      });
+      row.querySelector('.bubble').appendChild(qr);
+    }
+    return row;
+  }
+
+  /* ---------- Flex Message 渲染 ---------- */
+  function renderTextNode(node) {
+    var span = document.createElement('span');
+    span.className = 'fb-text';
+    span.style.fontSize = SIZE_MAP[node.size] || '13px';
+    span.style.color = node.color || '#111827';
+    span.style.fontWeight = WEIGHT_MAP[node.weight] || '400';
+    if (node.decoration && DECORATION_MAP[node.decoration]) {
+      span.style.textDecoration = DECORATION_MAP[node.decoration];
+    }
+    if (node.align) span.style.textAlign = node.align;
+    if (node.wrap === false) span.style.whiteSpace = 'nowrap';
+    span.textContent = node.text || '';
+    return span;
+  }
+
+  function renderFlexButton(node, parent) {
+    var action = node.action || {};
+    var btn = document.createElement(action.type === 'uri' ? 'a' : 'button');
+    btn.className = 'fb-btn ' + (node.style === 'primary' ? 'primary' : 'secondary');
+    btn.textContent = action.label || '';
+    if (action.type === 'uri' && safeUrl(action.uri)) {
+      btn.href = safeUrl(action.uri);
+      btn.target = '_blank';
+      btn.rel = 'noopener noreferrer';
+    } else if (action.type === 'message') {
+      btn.type = 'button';
+      btn.addEventListener('click', function () {
+        sendSimulate({ text: action.text || action.label || '' });
+      });
+    } else if (action.type === 'postback') {
+      btn.type = 'button';
+      btn.addEventListener('click', function () {
+        sendSimulate({ postbackData: action.data || '' });
+      });
+    } else {
+      btn.disabled = true;
+    }
+    parent.appendChild(btn);
+  }
+
+  function renderFlexContent(node, parent) {
+    if (!node || typeof node !== 'object') return;
+    switch (node.type) {
+      case 'text':
+        parent.appendChild(renderTextNode(node));
+        break;
+      case 'button':
+        renderFlexButton(node, parent);
+        break;
+      case 'separator': {
+        var sep = document.createElement('hr');
+        sep.style.cssText = 'border:none;border-top:1px solid #E5E7EB;margin:6px 0;';
+        parent.appendChild(sep);
+        break;
+      }
+      case 'filler': {
+        var filler = document.createElement('div');
+        filler.style.flex = '1';
+        parent.appendChild(filler);
+        break;
+      }
+      case 'icon': {
+        var icon = document.createElement('img');
+        icon.src = safeUrl(node.url);
+        icon.alt = node.size || 'icon';
+        icon.style.cssText = 'width:20px;height:20px;border-radius:4px;';
+        parent.appendChild(icon);
+        break;
+      }
+      case 'image': {
+        var img = document.createElement('img');
+        img.src = safeUrl(node.url);
+        img.alt = '';
+        img.style.cssText = 'max-width:100%;border-radius:8px;';
+        parent.appendChild(img);
+        break;
+      }
+      case 'box': {
+        var box = document.createElement('div');
+        box.style.display = 'flex';
+        box.style.flexDirection = node.layout === 'horizontal' || node.layout === 'baseline' ? 'row' : 'column';
+        box.style.gap = node.spacing === 'lg' ? '12px' : node.spacing === 'md' ? '8px' : node.spacing === 'xs' ? '2px' : '4px';
+        box.style.alignItems = node.alignItems || 'stretch';
+        if (node.flex) box.style.flex = node.flex;
+        (node.contents || []).forEach(function (child) { renderFlexContent(child, box); });
+        parent.appendChild(box);
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  function renderBubble(bubble) {
+    var card = document.createElement('div');
+    card.className = 'flex-bubble';
+
+    if (bubble.hero) {
+      if (bubble.hero.type === 'image' && safeUrl(bubble.hero.url)) {
+        var hero = document.createElement('img');
+        hero.className = 'fb-hero';
+        hero.src = safeUrl(bubble.hero.url);
+        hero.alt = '';
+        if (bubble.hero.action && bubble.hero.action.uri && safeUrl(bubble.hero.action.uri)) {
+          var heroLink = document.createElement('a');
+          heroLink.href = safeUrl(bubble.hero.action.uri);
+          heroLink.target = '_blank';
+          heroLink.rel = 'noopener noreferrer';
+          heroLink.appendChild(hero);
+          card.appendChild(heroLink);
+        } else {
+          card.appendChild(hero);
+        }
+      } else {
+        var fallback = document.createElement('div');
+        fallback.className = 'fb-hero-fallback';
+        fallback.textContent = '📕';
+        card.appendChild(fallback);
+      }
+    }
+
+    if (bubble.body) {
+      var body = document.createElement('div');
+      body.className = 'fb-body';
+      (bubble.body.contents || []).forEach(function (child) {
+        renderFlexContent(child, body);
+      });
+      card.appendChild(body);
+    }
+
+    if (bubble.footer) {
+      var footer = document.createElement('div');
+      footer.className = 'fb-footer';
+      (bubble.footer.contents || []).forEach(function (child) {
+        renderFlexContent(child, footer);
+      });
+      card.appendChild(footer);
+    }
+
+    return card;
+  }
+
+  function renderFlexMessage(msg) {
+    var row = bubbleShell('bot', '');
+    var bubbleEl = row.querySelector('.bubble');
+    bubbleEl.style.background = 'transparent';
+    bubbleEl.style.padding = '0';
+    bubbleEl.style.boxShadow = 'none';
+    bubbleEl.style.minWidth = '0';
+
+    var contents = msg.contents || {};
+    var carousel = document.createElement('div');
+    carousel.className = 'flex-carousel';
+
+    var bubbles = [];
+    if (contents.type === 'carousel' && Array.isArray(contents.contents)) {
+      bubbles = contents.contents;
+    } else if (contents.type === 'bubble') {
+      bubbles = [contents];
+    }
+
+    bubbles.forEach(function (b) { carousel.appendChild(renderBubble(b)); });
+    bubbleEl.appendChild(carousel);
+
+    if (msg.altText) {
+      var alt = document.createElement('div');
+      alt.style.cssText = 'font-size:11px;color:#6B7280;margin-bottom:4px;';
+      alt.textContent = msg.altText;
+      bubbleEl.insertBefore(alt, carousel);
+    }
+
+    if (msg.quickReply && Array.isArray(msg.quickReply.items)) {
+      var qr = document.createElement('div');
+      qr.className = 'quick-reply';
+      msg.quickReply.items.forEach(function (item) {
+        var action = item.action || {};
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'qr-pill';
+        btn.textContent = action.label || '';
+        btn.addEventListener('click', function () {
+          if (action.type === 'postback') {
+            sendSimulate({ postbackData: action.data || '' });
+          } else {
+            sendSimulate({ text: action.text || action.label || '' });
+          }
+        });
+        qr.appendChild(btn);
+      });
+      bubbleEl.appendChild(qr);
+    }
+
+    return row;
+  }
+
+  /* ---------- 訊息加入聊天 ---------- */
+  function addBotMessages(messages) {
+    (messages || []).forEach(function (msg) {
+      var node;
+      if (msg.type === 'text') {
+        node = renderTextMessage(msg);
+      } else if (msg.type === 'flex') {
+        node = renderFlexMessage(msg);
+      } else {
+        node = bubbleShell('bot', esc(JSON.stringify(msg)));
+      }
+      chatBody.appendChild(node);
+    });
+    scrollChat();
+  }
+
+  function addUserMessage(text) {
+    chatBody.appendChild(bubbleShell('user', esc(text)));
+    scrollChat();
+  }
+
+  function showTyping() {
+    var row = bubbleShell('bot', '<i>正在輸入…</i>');
+    row.id = 'typing-row';
+    chatBody.appendChild(row);
+    scrollChat();
+    return row;
+  }
+  function removeTyping() {
+    var el = document.getElementById('typing-row');
+    if (el) el.remove();
+  }
+
+  /* ---------- JSON Payload 檢視器 ---------- */
+  function showJson(payload, isError) {
+    jsonViewer.textContent = '';
+    var pre = document.createElement('span');
+    pre.style.color = isError ? '#FCA5A5' : '#A5F3FC';
+    try {
+      pre.textContent = JSON.stringify(payload, null, 2);
+    } catch (e) {
+      pre.textContent = String(payload);
+    }
+    jsonViewer.appendChild(pre);
+  }
+
+  /* ---------- 路由徽章 ---------- */
+  var ROUTE_META = {
+    'fast-path': { label: '⚡ 快速通道', cls: 'fast' },
+    'ai': { label: '🤖 AI 對話', cls: 'ai' },
+    'fallback': { label: '🔁 降級模式', cls: 'fb' }
+  };
+
+  function updateRouteBadge(data) {
+    var route = data && (data.route || data.mode);
+    var meta = ROUTE_META[route] || (route ? { label: '🔁 降級模式', cls: 'fb' } : null);
+    if (!meta) {
+      routeBar.hidden = true;
+      return;
+    }
+    var modelUsed = data && typeof data.modelUsed === 'string' ? data.modelUsed : '';
+    routeBadge.textContent = meta.label + (meta.cls === 'ai' && modelUsed ? ' · ' + modelUsed : '');
+    routeBadge.className = 'route-badge ' + meta.cls;
+    var tools = Array.isArray(data.usedTools) ? data.usedTools.filter(Boolean) : [];
+    routeTools.textContent = tools.length ? ('Tools: ' + tools.join(', ')) : '';
+    routeBar.hidden = false;
+  }
+
+  /* ---------- API 呼叫 ---------- */
+  function sendSimulate(payload, displayText) {
+    if (displayText) addUserMessage(displayText);
+    setBusy(true);
+    var typing = showTyping();
+
+    var body = Object.assign({}, payload || {});
+    if (!body.userId) body.userId = SIM_USER_ID;
+
+    fetch('/api/line/simulate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    })
+      .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+      .then(function (result) {
+        removeTyping();
+        if (!result.ok || result.data.ok === false) {
+          showJson(result.data, true);
+          chatStatus.textContent = '模擬失敗';
+          return;
+        }
+        addBotMessages(result.data.messages || []);
+        updateRouteBadge(result.data);
+        showJson(result.data, false);
+        chatStatus.textContent = '官方帳號';
+      })
+      .catch(function (err) {
+        removeTyping();
+        showJson({ error: String(err && err.message || err) }, true);
+        chatStatus.textContent = '連線錯誤';
+      })
+      .finally(function () { setBusy(false); });
+  }
+
+  function setBusy(busy) {
+    sendBtn.disabled = busy;
+    chatInput.disabled = busy;
+  }
+
+  /* ---------- 右欄：健康檢查 ---------- */
+  function refreshHealth() {
+    fetch('/api/health')
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        document.getElementById('h-status').innerHTML = data.ok
+          ? '<span class="badge ok">正常</span>'
+          : '<span class="badge err">異常</span>';
+        document.getElementById('h-books').textContent = data.bookCount != null ? data.bookCount : '—';
+        document.getElementById('h-teachers').textContent = data.teacherCount != null ? data.teacherCount : '—';
+        var lc = data.lineConfigured || {};
+        document.getElementById('h-secret').innerHTML = lc.hasSecret
+          ? '<span class="badge ok">已設定</span>' : '<span class="badge warn">未設定</span>';
+        document.getElementById('h-token').innerHTML = lc.hasAccessToken
+          ? '<span class="badge ok">已設定</span>' : '<span class="badge warn">未設定</span>';
+        document.getElementById('h-dryrun').innerHTML = data.dryRun
+          ? '<span class="badge warn">Dry Run</span>' : '<span class="badge ok">Live</span>';
+      })
+      .catch(function () {
+        document.getElementById('h-status').innerHTML = '<span class="badge err">無法連線</span>';
+      });
+  }
+
+  /* ---------- 一鍵測試按鈕 ---------- */
+  var TESTS = [
+    { label: '歡迎訊息', follow: true },
+    { label: '老師列表', text: '老師列表' },
+    { label: '高維奇', text: '高維奇' },
+    { label: '時旭', text: '時旭' },
+    { label: '童律師', text: '童律師' },
+    { label: '松阪 微晟', text: '松阪 微晟' },
+    { label: '高普考', text: '高普考' },
+    { label: '查無測試', text: '查無測試XYZ' },
+    { label: '🤖 AI 新手推薦', text: '準備高普考政治學新手推薦哪本？' },
+    { label: '🤖 第二本多少錢', text: '第二本多少錢？' }
+  ];
+
+  var testWrap = document.getElementById('test-buttons');
+  TESTS.forEach(function (t) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'test-btn' + (t.follow ? ' follow' : '');
+    btn.textContent = t.label;
+    btn.addEventListener('click', function () {
+      if (t.follow) {
+        sendSimulate({ eventType: 'follow', text: '' }, '（follow 事件）');
+      } else {
+        sendSimulate({ text: t.text }, t.text);
+      }
+    });
+    testWrap.appendChild(btn);
+  });
+
+  /* ---------- 事件綁定 ---------- */
+  chatForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = chatInput.value.trim();
+    if (!text) return;
+    chatInput.value = '';
+    sendSimulate({ text: text }, text);
+  });
+
+  document.getElementById('health-refresh').addEventListener('click', refreshHealth);
+
+  resetMemoryBtn.addEventListener('click', function () {
+    sendSimulate({ userId: SIM_USER_ID, resetSession: true, eventType: 'follow', text: '' }, '（清除對話記憶）');
+  });
+
+  /* ---------- 啟動：歡迎訊息 + 健康檢查 ---------- */
+  refreshHealth();
+  sendSimulate({ eventType: 'follow', text: '' }, '（follow 事件）');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "mba-web01",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "up": "bash ./scripts/start-all.sh",
+    "up:open": "bash ./scripts/start-all.sh --open",
+    "down": "bash ./scripts/stop-all.sh",
+    "status": "bash ./scripts/status.sh"
+  }
+}

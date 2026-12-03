@@ -1,0 +1,562 @@
+[
+  {
+    "bkid": "15502",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "圖說關聯記憶",
+    "subject": "公共政策",
+    "title": "公共政策圖說關聯記憶",
+    "teacherRaw": "高維奇",
+    "teachers": [
+      "高維奇"
+    ],
+    "code": "68MG100102",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2022/5",
+    "memberPrice": 360,
+    "listPrice": 400,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG100102.gif",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=15502"
+  },
+  {
+    "bkid": "13716",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "圖說關聯記憶",
+    "subject": "民法總則",
+    "title": "民法總則圖說關聯記憶",
+    "teacherRaw": "于捷",
+    "teachers": [
+      "于捷"
+    ],
+    "code": "68MG100201",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2021/9",
+    "memberPrice": 405,
+    "listPrice": 450,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG100201.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=13716"
+  },
+  {
+    "bkid": "16078",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "圖說關聯記憶",
+    "subject": "行政學(概要)",
+    "title": "行政學（概要）圖說關聯記憶",
+    "teacherRaw": "高維奇",
+    "teachers": [
+      "高維奇"
+    ],
+    "code": "68MG100302",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2023/3",
+    "memberPrice": 540,
+    "listPrice": 600,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG100302.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=16078"
+  },
+  {
+    "bkid": "15503",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "圖說關聯記憶",
+    "subject": "公共管理(概要)",
+    "title": "公共管理（概要）圖說關聯記憶",
+    "teacherRaw": "伊舒曼",
+    "teachers": [
+      "伊舒曼"
+    ],
+    "code": "68MG100501",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2022/5",
+    "memberPrice": 432,
+    "listPrice": 480,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG100501.gif",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=15503"
+  },
+  {
+    "bkid": "13934",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "一本通完勝",
+    "subject": "公共管理(概要)",
+    "title": "公共管理（概要）學霸筆記書",
+    "teacherRaw": "文星",
+    "teachers": [
+      "文星"
+    ],
+    "code": "68MG101101",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2022/2",
+    "memberPrice": 432,
+    "listPrice": 480,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG101101.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=13934"
+  },
+  {
+    "bkid": "17030",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "一本通完勝",
+    "subject": "政治學(概要)",
+    "title": "政治學（概要）學霸筆記書",
+    "teacherRaw": "洪郡澤",
+    "teachers": [
+      "洪郡澤"
+    ],
+    "code": "68MG101202",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2024/6",
+    "memberPrice": 342,
+    "listPrice": 380,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG101202.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=17030"
+  },
+  {
+    "bkid": "15599",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "一本通完勝",
+    "subject": "現行考銓制度(概要)",
+    "title": "現行考銓制度（概要）學霸筆記書",
+    "teacherRaw": "林敏",
+    "teachers": [
+      "林敏"
+    ],
+    "code": "68MG101301",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2022/8",
+    "memberPrice": 405,
+    "listPrice": 450,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG101301.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=15599"
+  },
+  {
+    "bkid": "15891",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "一本通完勝",
+    "subject": "行政法(概要)",
+    "title": "行政法（概要）學霸筆記書",
+    "teacherRaw": "柯龍",
+    "teachers": [
+      "柯龍"
+    ],
+    "code": "68MG101501",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2023/3",
+    "memberPrice": 612,
+    "listPrice": 680,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG101501.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=15891"
+  },
+  {
+    "bkid": "16572",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "一本通完勝",
+    "subject": "行政法(概要)(I)",
+    "title": "行政法（概要）(I)學霸筆記書",
+    "teacherRaw": "童律師",
+    "teachers": [
+      "童律師"
+    ],
+    "code": "68MG101701",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2024/2",
+    "memberPrice": 495,
+    "listPrice": 550,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG101701.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=16572"
+  },
+  {
+    "bkid": "16573",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "一本通完勝",
+    "subject": "行政法(概要)(Ⅱ)",
+    "title": "行政法（概要）(Ⅱ)學霸筆記書",
+    "teacherRaw": "童律師",
+    "teachers": [
+      "童律師"
+    ],
+    "code": "68MG101801",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2024/2",
+    "memberPrice": 495,
+    "listPrice": 550,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG101801.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=16573"
+  },
+  {
+    "bkid": "18113",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "一本通完勝",
+    "subject": "土地法規(概要)(包括土地登記)",
+    "title": "土地法規（概要）（包括土地登記）學霸筆記書",
+    "teacherRaw": "瑞奇",
+    "teachers": [
+      "瑞奇"
+    ],
+    "code": "68MG101901",
+    "scope": "高普考．升等升資考",
+    "publisher": "知識達文化",
+    "pubDate": "2026/1",
+    "memberPrice": 495,
+    "listPrice": 550,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG101901.gif",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18113"
+  },
+  {
+    "bkid": "17055",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "狂作題本",
+    "subject": "公共政策",
+    "title": "公共政策狂作題本",
+    "teacherRaw": "高維奇",
+    "teachers": [
+      "高維奇"
+    ],
+    "code": "68MG102102",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2024/6",
+    "memberPrice": 495,
+    "listPrice": 550,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG102102.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=17055"
+  },
+  {
+    "bkid": "16099",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "狂作題本",
+    "subject": "行政學(概要)選擇題",
+    "title": "行政學（概要）選擇題狂作題本",
+    "teacherRaw": "高維奇",
+    "teachers": [
+      "高維奇"
+    ],
+    "code": "68MG102601",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2023/4",
+    "memberPrice": 585,
+    "listPrice": 650,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG102601.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=16099"
+  },
+  {
+    "bkid": "17029",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "狂作題本",
+    "subject": "政治學(概要)",
+    "title": "政治學（概要）狂作題本",
+    "teacherRaw": "舒宸",
+    "teachers": [
+      "舒宸"
+    ],
+    "code": "68MG102502",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2024/6",
+    "memberPrice": 450,
+    "listPrice": 500,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG102502.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=17029"
+  },
+  {
+    "bkid": "16479",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "狂作題本",
+    "subject": "憲法",
+    "title": "憲法狂作題本",
+    "teacherRaw": "周珖",
+    "teachers": [
+      "周珖"
+    ],
+    "code": "68MG102201",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2023/11",
+    "memberPrice": 612,
+    "listPrice": 680,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG102201.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=16479"
+  },
+  {
+    "bkid": "18037",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "狂作題本",
+    "subject": "公共人力資源管理(概要)",
+    "title": "公共人力資源管理（概要）狂作題本",
+    "teacherRaw": "成希",
+    "teachers": [
+      "成希"
+    ],
+    "code": "68MG102802",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2025/10",
+    "memberPrice": 585,
+    "listPrice": 650,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG102802.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18037"
+  },
+  {
+    "bkid": "17799",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "狂作題本",
+    "subject": "社會學",
+    "title": "社會學狂作題本",
+    "teacherRaw": "舒茲",
+    "teachers": [
+      "舒茲"
+    ],
+    "code": "68MG102301",
+    "scope": "高普考．調查人員．地方特考",
+    "publisher": "知識達文化",
+    "pubDate": "2025/4",
+    "memberPrice": 450,
+    "listPrice": 500,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG102301.gif",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=17799"
+  },
+  {
+    "bkid": "18594",
+    "category": "公職考用書",
+    "exam": "高普考",
+    "series": "決戰30天",
+    "subject": "政治學(概要)申選必勝秘笈",
+    "title": "決戰30天—政治學（概要）申選必勝秘笈",
+    "teacherRaw": "萊恩",
+    "teachers": [
+      "萊恩"
+    ],
+    "code": "68MG120201",
+    "scope": "高普考．各類特考",
+    "publisher": "知識達文化",
+    "pubDate": "2026/6",
+    "memberPrice": 522,
+    "listPrice": 580,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MG120201.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18594"
+  },
+  {
+    "bkid": "18015",
+    "category": "證照考用書",
+    "exam": "不動產經紀人",
+    "series": "學霸筆記書",
+    "subject": "不動產估價概要",
+    "title": "不動產估價概要學霸筆記書",
+    "teacherRaw": "楊飛凡",
+    "teachers": [
+      "楊飛凡"
+    ],
+    "code": "68MC200502",
+    "scope": "不動產經紀人",
+    "publisher": "知識達文化",
+    "pubDate": "2025/9",
+    "memberPrice": 495,
+    "listPrice": 550,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC200502.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18015"
+  },
+  {
+    "bkid": "17856",
+    "category": "證照考用書",
+    "exam": "不動產經紀人",
+    "series": "學霸筆記書",
+    "subject": "土地法與土地相關稅法概要",
+    "title": "土地法與土地相關稅法概要學霸筆記書",
+    "teacherRaw": "時旭",
+    "teachers": [
+      "時旭"
+    ],
+    "code": "68MC200101",
+    "scope": "不動產經紀人",
+    "publisher": "知識達文化",
+    "pubDate": "2025/5",
+    "memberPrice": 585,
+    "listPrice": 650,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC200101.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=17856"
+  },
+  {
+    "bkid": "18748",
+    "category": "證照考用書",
+    "exam": "不動產經紀人",
+    "series": "學霸筆記書",
+    "subject": "民法概要",
+    "title": "民法概要學霸筆記書",
+    "teacherRaw": "雅晴",
+    "teachers": [
+      "雅晴"
+    ],
+    "code": "68MC200301",
+    "scope": "不動產經紀人",
+    "publisher": "知識達文化",
+    "pubDate": "2026/9",
+    "memberPrice": 522,
+    "listPrice": 580,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC200301.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18748"
+  },
+  {
+    "bkid": "17887",
+    "category": "證照考用書",
+    "exam": "不動產經紀人",
+    "series": "狂作題本",
+    "subject": "不動產估價概要",
+    "title": "不動產估價概要狂作題本",
+    "teacherRaw": "周尚宇",
+    "teachers": [
+      "周尚宇"
+    ],
+    "code": "68MC210101",
+    "scope": "不動產經紀人",
+    "publisher": "知識達文化",
+    "pubDate": "2025/6",
+    "memberPrice": 495,
+    "listPrice": 550,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC210101.gif",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=17887"
+  },
+  {
+    "bkid": "18330",
+    "category": "證照考用書",
+    "exam": "不動產經紀人",
+    "series": "決戰30天",
+    "subject": "不動產估價概要",
+    "title": "決戰30天─不動產估價概要",
+    "teacherRaw": "楊皓",
+    "teachers": [
+      "楊皓"
+    ],
+    "code": "68MC230102",
+    "scope": "不動產經紀人",
+    "publisher": "知識達文化",
+    "pubDate": "2026/4",
+    "memberPrice": 450,
+    "listPrice": 500,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC230102.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18330"
+  },
+  {
+    "bkid": "18331",
+    "category": "證照考用書",
+    "exam": "不動產經紀人",
+    "series": "決戰30天",
+    "subject": "不動產經紀相關法規概要",
+    "title": "決戰30天—不動產經紀相關法規概要",
+    "teacherRaw": "卉贏",
+    "teachers": [
+      "卉贏"
+    ],
+    "code": "68MC230202",
+    "scope": "不動產經紀人",
+    "publisher": "知識達文化",
+    "pubDate": "2026/4",
+    "memberPrice": 450,
+    "listPrice": 500,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC230202.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18331"
+  },
+  {
+    "bkid": "17997",
+    "category": "證照考用書",
+    "exam": "地政士",
+    "series": "學霸筆記書",
+    "subject": "土地稅法規",
+    "title": "土地稅法規學霸筆記書",
+    "teacherRaw": "松阪 微晟",
+    "teachers": [
+      "松阪 微晟"
+    ],
+    "code": "68MC100203",
+    "scope": "地政士",
+    "publisher": "知識達文化",
+    "pubDate": "2025/8",
+    "memberPrice": 540,
+    "listPrice": 600,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC100203.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=17997"
+  },
+  {
+    "bkid": "18036",
+    "category": "證照考用書",
+    "exam": "地政士",
+    "series": "學霸筆記書",
+    "subject": "土地法規",
+    "title": "土地法規學霸筆記書",
+    "teacherRaw": "時旭",
+    "teachers": [
+      "時旭"
+    ],
+    "code": "68MC100103",
+    "scope": "地政士",
+    "publisher": "知識達文化",
+    "pubDate": "2025/10",
+    "memberPrice": 540,
+    "listPrice": 600,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC100103.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18036"
+  },
+  {
+    "bkid": "18087",
+    "category": "證照考用書",
+    "exam": "地政士",
+    "series": "學霸筆記書",
+    "subject": "民法概要與信託法概要",
+    "title": "民法概要與信託法概要學霸筆記書",
+    "teacherRaw": "雅晴",
+    "teachers": [
+      "雅晴"
+    ],
+    "code": "68MC100502",
+    "scope": "地政士",
+    "publisher": "知識達文化",
+    "pubDate": "2025/12",
+    "memberPrice": 540,
+    "listPrice": 600,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC100502.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18087"
+  },
+  {
+    "bkid": "18758",
+    "category": "證照考用書",
+    "exam": "地政士",
+    "series": "學霸筆記書",
+    "subject": "土地登記實務",
+    "title": "土地登記實務學霸筆記書",
+    "teacherRaw": "時旭",
+    "teachers": [
+      "時旭"
+    ],
+    "code": "68MC100601",
+    "scope": "地政士",
+    "publisher": "知識達文化",
+    "pubDate": "2026/10",
+    "memberPrice": 585,
+    "listPrice": 650,
+    "cover": "https://ec.ibrain.com.tw/Publish/Control/pictures/Book/68MC100601.jpg",
+    "url": "https://ec.ibrain.com.tw/Publish/www/book.asp?BKID=18758"
+  }
+]

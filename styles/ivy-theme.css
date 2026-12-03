@@ -1,0 +1,877 @@
+/* ==========================================================================
+   styles/ivy-theme.css — MBA-Web01 共用「常春藤書城」設計系統
+   參考 ivy.com.tw：高明度純白底 × 湖水綠主色 × 暖金輔助 × 促銷紅價格
+   Stage 1 共用樣式表：Stage 2 各頁面（index/admin/line-simulator）統一引用
+   ========================================================================== */
+
+/* ---------- 1. Design Tokens ---------- */
+:root {
+  /* 品牌色 */
+  --ivy-teal: #00ADA9;
+  --ivy-teal-hover: #008F8B;
+  --ivy-teal-soft: #E6F7F6;
+  --ivy-teal-ink: #007A77;
+  --ivy-gold: #FFCC4D;
+  --ivy-blue: #6E8AE6;
+  --ivy-coral: #FF6B57;
+  --ivy-price: #FF3F3F;
+  --ivy-gradient: linear-gradient(90deg, #00B5A5 0%, #5B8FD9 100%);
+
+  /* 背景與線條 */
+  --ivy-bg-white: #FFFFFF;
+  --ivy-bg-band: #F5F6F8;
+  --ivy-bg-soft: #FAFBFC;
+  --ivy-border: #E8ECEF;
+
+  /* 文字 */
+  --ivy-ink: #222222;
+  --ivy-muted: #64748B;
+  --ivy-ink-soft: #4B5563;
+
+  /* 字體 */
+  --ivy-font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei",
+    Inter, system-ui, -apple-system, sans-serif;
+  --ivy-font-num: Inter, "Noto Sans TC", system-ui, sans-serif;
+
+  /* 字級 */
+  --ivy-fs-xs: 11px;
+  --ivy-fs-sm: 13px;
+  --ivy-fs-md: 15px;
+  --ivy-fs-lg: 17px;
+  --ivy-fs-xl: 22px;
+  --ivy-fs-2xl: 26px;
+
+  /* 圓角與陰影 */
+  --ivy-radius-sm: 6px;
+  --ivy-radius: 12px;
+  --ivy-radius-lg: 16px;
+  --ivy-radius-pill: 999px;
+  --ivy-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --ivy-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
+  --ivy-shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.14);
+
+  /* 版面 */
+  --ivy-maxw: 1280px;
+  --ivy-header-h: 64px;
+  --ivy-promo-h: 36px;
+
+  color-scheme: light;
+}
+
+/* ---------- 2. Base ---------- */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--ivy-font);
+  font-size: var(--ivy-fs-md);
+  line-height: 1.6;
+  color: var(--ivy-ink);
+  background: var(--ivy-bg-band);
+  font-variant-numeric: tabular-nums;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+:focus-visible {
+  outline: 2px solid var(--ivy-teal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- 3. 頂部公告列（Top Promo Bar） ---------- */
+.ivy-promo-bar {
+  background: var(--ivy-teal);
+  color: #FFFFFF;
+  min-height: var(--ivy-promo-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 48px 6px 16px;
+  font-size: var(--ivy-fs-sm);
+  position: relative;
+  text-align: center;
+}
+.ivy-promo-bar .ivy-promo-text { line-height: 1.4; }
+.ivy-promo-bar .ivy-promo-close {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: var(--ivy-radius-pill);
+}
+.ivy-promo-bar .ivy-promo-close:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+
+/* ---------- 4. 純白電商頁首（Clean Bookstore Header） ---------- */
+.ivy-header {
+  background: var(--ivy-bg-white);
+  border-bottom: 1px solid var(--ivy-border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.ivy-header-inner {
+  max-width: var(--ivy-maxw);
+  margin: 0 auto;
+  height: var(--ivy-header-h);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.ivy-logo {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ivy-teal);
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+}
+.ivy-logo small {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ivy-muted);
+  letter-spacing: 1px;
+}
+
+/* 一體化搜尋條 */
+.ivy-search {
+  flex: 1;
+  max-width: 560px;
+  display: flex;
+  align-items: stretch;
+  border: 1.5px solid var(--ivy-border);
+  border-radius: var(--ivy-radius-pill);
+  overflow: hidden;
+  background: var(--ivy-bg-soft);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ivy-search:focus-within {
+  border-color: var(--ivy-teal);
+  box-shadow: 0 0 0 3px var(--ivy-teal-soft);
+}
+.ivy-search-scope {
+  border: none;
+  background: transparent;
+  padding: 0 12px;
+  font-size: var(--ivy-fs-sm);
+  color: var(--ivy-ink-soft);
+  border-right: 1px solid var(--ivy-border);
+  white-space: nowrap;
+}
+.ivy-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 0 14px;
+  font-size: var(--ivy-fs-md);
+  color: var(--ivy-ink);
+  outline: none;
+}
+.ivy-search button {
+  border: none;
+  background: var(--ivy-teal);
+  color: #fff;
+  width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  transition: background 0.15s ease;
+}
+.ivy-search button:hover { background: var(--ivy-teal-hover); }
+
+/* 圓形行動按鈕（右側） */
+.ivy-header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ivy-circle-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: transparent;
+  border: none;
+  color: var(--ivy-ink);
+  font-size: 11px;
+  text-decoration: none;
+  padding: 4px;
+}
+.ivy-circle-btn .ivy-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #fff;
+  box-shadow: var(--ivy-shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.ivy-circle-btn:hover .ivy-circle { transform: translateY(-2px); box-shadow: var(--ivy-shadow); }
+.ivy-circle-btn.gold .ivy-circle { background: var(--ivy-gold); color: #7A5B00; }
+.ivy-circle-btn.blue .ivy-circle { background: var(--ivy-blue); }
+.ivy-circle-btn.teal .ivy-circle { background: var(--ivy-teal); }
+
+/* ---------- 5. 單行主導覽列（Main Nav with Floating Pills） ---------- */
+.ivy-nav {
+  background: var(--ivy-bg-white);
+  border-bottom: 1px solid var(--ivy-border);
+}
+.ivy-nav-inner {
+  max-width: var(--ivy-maxw);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ivy-nav-inner::-webkit-scrollbar { display: none; }
+.ivy-nav-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 14px;
+  font-size: var(--ivy-fs-md);
+  font-weight: 600;
+  color: var(--ivy-ink-soft);
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.ivy-nav-item:hover { color: var(--ivy-teal); }
+.ivy-nav-item.active { color: var(--ivy-teal); border-bottom-color: var(--ivy-teal); }
+.ivy-nav-pill {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  background: var(--ivy-coral);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 3px 7px;
+  border-radius: var(--ivy-radius-pill);
+}
+
+/* ---------- 6. 全寬內容容器 ---------- */
+.ivy-container {
+  max-width: var(--ivy-maxw);
+  margin: 0 auto;
+  padding: 0 16px;
+}
+.ivy-band {
+  background: var(--ivy-bg-band);
+  padding: 28px 0;
+}
+.ivy-band-white {
+  background: var(--ivy-bg-white);
+  padding: 28px 0;
+  border-top: 1px solid var(--ivy-border);
+  border-bottom: 1px solid var(--ivy-border);
+}
+
+/* 區塊標題 */
+.ivy-section-title {
+  font-size: var(--ivy-fs-xl);
+  font-weight: 800;
+  color: var(--ivy-teal);
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ivy-section-title::before {
+  content: "";
+  width: 6px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--ivy-teal);
+}
+.ivy-section-sub {
+  color: var(--ivy-muted);
+  font-size: var(--ivy-fs-sm);
+  margin: -10px 0 18px;
+}
+
+/* ---------- 7. 雙欄大型行動橫幅（Dual Feature Banners） ---------- */
+.ivy-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.ivy-hero-card {
+  position: relative;
+  border-radius: var(--ivy-radius-lg);
+  padding: 26px 24px;
+  color: #fff;
+  overflow: hidden;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.ivy-hero-card:hover { transform: translateY(-2px); box-shadow: var(--ivy-shadow-lg); }
+.ivy-hero-card.teal { background: var(--ivy-teal); }
+.ivy-hero-card.gold { background: var(--ivy-gold); color: #5C4400; }
+.ivy-hero-card .ivy-hero-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+.ivy-hero-card .ivy-hero-desc { font-size: var(--ivy-fs-sm); opacity: 0.92; margin-bottom: 12px; }
+.ivy-hero-card .ivy-hero-link {
+  align-self: flex-start;
+  font-size: var(--ivy-fs-sm);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ivy-hero-card.teal .ivy-hero-link { color: #fff; }
+.ivy-hero-card.gold .ivy-hero-link { color: #7A5B00; }
+
+/* ---------- 8. 快速分類圖示格（Quick Entry Grid 4×2） ---------- */
+.ivy-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.ivy-quick-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--ivy-bg-white);
+  border: 1px solid var(--ivy-border);
+  border-radius: var(--ivy-radius);
+  padding: 14px 16px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.ivy-quick-item:hover {
+  border-color: var(--ivy-teal);
+  box-shadow: var(--ivy-shadow);
+  transform: translateY(-1px);
+}
+.ivy-quick-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--ivy-radius-sm);
+  background: var(--ivy-teal-soft);
+  color: var(--ivy-teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+.ivy-quick-item.gold .ivy-quick-icon { background: #FFF6DE; color: #B8860B; }
+.ivy-quick-item.blue .ivy-quick-icon { background: #EEF1FE; color: var(--ivy-blue); }
+.ivy-quick-title { font-weight: 700; font-size: var(--ivy-fs-md); }
+.ivy-quick-sub { font-size: var(--ivy-fs-xs); color: var(--ivy-muted); }
+
+/* ---------- 9. 分頁書展區（Tabbed Book Showcase） ---------- */
+.ivy-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--ivy-border);
+  background: var(--ivy-bg-white);
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ivy-tabs::-webkit-scrollbar { display: none; }
+.ivy-tab {
+  border: none;
+  background: transparent;
+  padding: 12px 16px;
+  font-size: var(--ivy-fs-md);
+  font-weight: 600;
+  color: var(--ivy-ink-soft);
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.ivy-tab:hover { color: var(--ivy-teal); }
+.ivy-tab.active { color: var(--ivy-teal); border-bottom-color: var(--ivy-teal); }
+
+/* 老師快速點選列 */
+.ivy-teacher-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px 0;
+  scrollbar-width: thin;
+}
+.ivy-teacher-chip {
+  flex-shrink: 0;
+  border: 1px solid var(--ivy-border);
+  background: var(--ivy-bg-white);
+  border-radius: var(--ivy-radius-pill);
+  padding: 6px 14px;
+  font-size: var(--ivy-fs-sm);
+  color: var(--ivy-ink-soft);
+  transition: all 0.15s ease;
+}
+.ivy-teacher-chip:hover { border-color: var(--ivy-teal); color: var(--ivy-teal); }
+.ivy-teacher-chip.active {
+  background: var(--ivy-teal);
+  border-color: var(--ivy-teal);
+  color: #fff;
+}
+
+/* 書卡網格 */
+.ivy-book-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.ivy-book-card {
+  position: relative;
+  background: var(--ivy-bg-white);
+  border: 1px solid var(--ivy-border);
+  border-radius: var(--ivy-radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.ivy-book-card:hover { box-shadow: var(--ivy-shadow-lg); transform: translateY(-2px); }
+.ivy-book-cover-wrap { position: relative; aspect-ratio: 3 / 4; background: #EEF1F4; }
+.ivy-book-cover { width: 100%; height: 100%; object-fit: cover; }
+.ivy-book-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: var(--ivy-teal);
+  color: #fff;
+  font-size: var(--ivy-fs-xs);
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--ivy-radius-pill);
+  box-shadow: var(--ivy-shadow-sm);
+  max-width: 70%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ivy-book-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.ivy-book-title {
+  font-size: var(--ivy-fs-md);
+  font-weight: 700;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: display;
+  box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.9em;
+}
+.ivy-book-meta { display: flex; flex-wrap: wrap; gap: 4px; }
+.ivy-tag {
+  font-size: var(--ivy-fs-xs);
+  color: var(--ivy-muted);
+  background: var(--ivy-bg-band);
+  border-radius: var(--ivy-radius-sm);
+  padding: 2px 8px;
+}
+.ivy-teacher-link {
+  align-self: flex-start;
+  font-size: var(--ivy-fs-sm);
+  color: var(--ivy-teal);
+  font-weight: 600;
+}
+.ivy-teacher-link:hover { text-decoration: underline; }
+.ivy-book-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--ivy-border);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ivy-price-member {
+  font-size: var(--ivy-fs-lg);
+  font-weight: 800;
+  color: var(--ivy-price);
+}
+.ivy-price-discount {
+  font-size: var(--ivy-fs-xs);
+  font-weight: 700;
+  color: #fff;
+  background: var(--ivy-price);
+  border-radius: var(--ivy-radius-sm);
+  padding: 1px 6px;
+}
+.ivy-price-list {
+  font-size: var(--ivy-fs-xs);
+  color: var(--ivy-muted);
+  text-decoration: line-through;
+}
+.ivy-book-cta {
+  margin-top: 8px;
+  display: block;
+  text-align: center;
+  background: var(--ivy-teal);
+  color: #fff;
+  border: none;
+  border-radius: var(--ivy-radius-pill);
+  padding: 8px 0;
+  font-size: var(--ivy-fs-sm);
+  font-weight: 700;
+  transition: background 0.15s ease;
+}
+.ivy-book-cta:hover { background: var(--ivy-teal-hover); }
+
+/* ---------- 10. 湖水綠→藍紫全寬漸層區（Featured Teachers Band） ---------- */
+.ivy-gradient-band {
+  background: var(--ivy-gradient);
+  color: #fff;
+  padding: 32px 0;
+}
+.ivy-gradient-band .ivy-section-title { color: #fff; }
+.ivy-gradient-band .ivy-section-title::before { background: rgba(255,255,255,0.9); }
+.ivy-gradient-band .ivy-section-sub { color: rgba(255,255,255,0.85); }
+.ivy-teacher-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.ivy-teacher-card {
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: var(--ivy-radius);
+  padding: 16px;
+  color: var(--ivy-ink);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.ivy-teacher-card:hover { transform: translateY(-2px); box-shadow: var(--ivy-shadow-lg); }
+.ivy-teacher-card .ivy-teacher-name { font-weight: 800; font-size: var(--ivy-fs-lg); color: var(--ivy-teal); }
+.ivy-teacher-card .ivy-teacher-count { font-size: var(--ivy-fs-sm); color: var(--ivy-muted); margin: 2px 0 8px; }
+.ivy-teacher-card .ivy-teacher-exams { font-size: var(--ivy-fs-xs); color: var(--ivy-ink-soft); }
+
+/* ---------- 11. 按鈕家族 ---------- */
+.ivy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: var(--ivy-radius-pill);
+  padding: 9px 22px;
+  font-size: var(--ivy-fs-md);
+  font-weight: 700;
+  transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+.ivy-btn:hover { transform: translateY(-1px); }
+.ivy-btn:active { transform: translateY(0); }
+.ivy-btn-primary { background: var(--ivy-teal); color: #fff; }
+.ivy-btn-primary:hover { background: var(--ivy-teal-hover); }
+.ivy-btn-gold { background: var(--ivy-gold); color: #5C4400; }
+.ivy-btn-gold:hover { background: #F0BC3F; }
+.ivy-btn-blue { background: var(--ivy-blue); color: #fff; }
+.ivy-btn-blue:hover { background: #5B79D6; }
+.ivy-btn-outline {
+  background: transparent;
+  color: var(--ivy-teal);
+  border: 1.5px solid var(--ivy-teal);
+}
+.ivy-btn-outline:hover { background: var(--ivy-teal-soft); }
+.ivy-btn-ghost { background: var(--ivy-bg-band); color: var(--ivy-ink-soft); }
+.ivy-btn-ghost:hover { background: var(--ivy-border); }
+.ivy-btn-sm { padding: 5px 14px; font-size: var(--ivy-fs-sm); }
+.ivy-btn-lg { padding: 12px 32px; font-size: var(--ivy-fs-lg); }
+
+/* 膠囊標籤 */
+.ivy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--ivy-fs-xs);
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--ivy-radius-pill);
+  background: var(--ivy-teal-soft);
+  color: var(--ivy-teal-ink);
+}
+.ivy-pill.gold { background: #FFF3D6; color: #8A6100; }
+.ivy-pill.blue { background: #EEF1FE; color: #4A63B8; }
+.ivy-pill.coral { background: #FFE9E6; color: #D84B3A; }
+.ivy-pill.gray { background: var(--ivy-bg-band); color: var(--ivy-muted); }
+
+/* 折扣角標 */
+.ivy-discount-badge {
+  display: inline-block;
+  font-size: var(--ivy-fs-xs);
+  font-weight: 800;
+  color: #fff;
+  background: var(--ivy-price);
+  border-radius: var(--ivy-radius-sm);
+  padding: 2px 8px;
+  transform: rotate(-3deg);
+}
+
+/* ---------- 12. 表單 ---------- */
+.ivy-input {
+  width: 100%;
+  border: 1.5px solid var(--ivy-border);
+  border-radius: var(--ivy-radius);
+  padding: 10px 14px;
+  font-size: var(--ivy-fs-md);
+  font-family: inherit;
+  color: var(--ivy-ink);
+  background: var(--ivy-bg-white);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ivy-input:focus {
+  outline: none;
+  border-color: var(--ivy-teal);
+  box-shadow: 0 0 0 3px var(--ivy-teal-soft);
+}
+.ivy-label {
+  display: block;
+  font-size: var(--ivy-fs-sm);
+  font-weight: 600;
+  color: var(--ivy-ink-soft);
+  margin-bottom: 6px;
+}
+.ivy-field { margin-bottom: 14px; }
+.ivy-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--ivy-fs-sm);
+  color: var(--ivy-ink-soft);
+  cursor: pointer;
+}
+
+/* ---------- 13. 狀態指示 ---------- */
+.ivy-status-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ivy-muted);
+}
+.ivy-status-dot.ok { background: #22C55E; box-shadow: 0 0 0 3px #DCFCE7; }
+.ivy-status-dot.warn { background: #F59E0B; box-shadow: 0 0 0 3px #FEF3C7; }
+.ivy-status-dot.err { background: var(--ivy-price); box-shadow: 0 0 0 3px #FEE2E2; }
+
+.ivy-alert {
+  border-radius: var(--ivy-radius);
+  padding: 12px 16px;
+  font-size: var(--ivy-fs-sm);
+  border: 1px solid transparent;
+}
+.ivy-alert.ok { background: #F0FDF4; border-color: #BBF7D0; color: #166534; }
+.ivy-alert.warn { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+.ivy-alert.err { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+.ivy-alert.info { background: var(--ivy-teal-soft); border-color: #B2E8E6; color: var(--ivy-teal-ink); }
+
+/* ---------- 14. 卡片（後台／通用） ---------- */
+.ivy-card {
+  background: var(--ivy-bg-white);
+  border: 1px solid var(--ivy-border);
+  border-radius: var(--ivy-radius-lg);
+  padding: 20px;
+  box-shadow: var(--ivy-shadow-sm);
+}
+.ivy-card-title {
+  font-size: var(--ivy-fs-lg);
+  font-weight: 800;
+  margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ivy-card-title::before {
+  content: "";
+  width: 5px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--ivy-teal);
+}
+
+/* 表格 */
+.ivy-table { width: 100%; border-collapse: collapse; font-size: var(--ivy-fs-sm); }
+.ivy-table th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--ivy-bg-band);
+  color: var(--ivy-muted);
+  font-weight: 700;
+  border-bottom: 1px solid var(--ivy-border);
+  white-space: nowrap;
+}
+.ivy-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ivy-border);
+  color: var(--ivy-ink);
+}
+.ivy-table tr:hover td { background: var(--ivy-bg-soft); }
+
+/* ---------- 15. JSON 檢視器（LINE 模擬器沿用） ---------- */
+.ivy-json-viewer {
+  background: #0F172A;
+  color: #E2E8F0;
+  border-radius: var(--ivy-radius);
+  padding: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  max-height: 420px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin: 0;
+}
+
+/* ---------- 16. LINE 聊天室（模擬器沿用） ---------- */
+.ivy-chat-shell {
+  background: #FFFFFF;
+  border: 1px solid var(--ivy-border);
+  border-radius: var(--ivy-radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 560px;
+}
+.ivy-chat-header {
+  background: var(--ivy-teal);
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ivy-chat-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 12px;
+  background: #7494C0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ivy-chat-inputbar {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  border-top: 1px solid var(--ivy-border);
+}
+.ivy-chat-inputbar input {
+  flex: 1;
+  border: 1px solid var(--ivy-border);
+  border-radius: var(--ivy-radius-pill);
+  padding: 9px 16px;
+  font-size: var(--ivy-fs-md);
+  outline: none;
+}
+.ivy-chat-inputbar input:focus { border-color: var(--ivy-teal); }
+
+/* ---------- 17. 頁尾（Footer） ---------- */
+.ivy-footer {
+  background: var(--ivy-bg-white);
+  border-top: 1px solid var(--ivy-border);
+  padding: 24px 0;
+  margin-top: 32px;
+}
+.ivy-footer-inner {
+  max-width: var(--ivy-maxw);
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: var(--ivy-fs-sm);
+  color: var(--ivy-muted);
+}
+.ivy-footer a { color: var(--ivy-teal); font-weight: 600; }
+.ivy-footer a:hover { text-decoration: underline; }
+
+/* ---------- 18. 懸浮小幫手（Floating LINE Helper） ---------- */
+.ivy-float-helper {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--ivy-gold);
+  color: #5C4400;
+  font-weight: 700;
+  font-size: var(--ivy-fs-sm);
+  padding: 10px 18px;
+  border-radius: var(--ivy-radius-pill);
+  box-shadow: var(--ivy-shadow-lg);
+  border: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.ivy-float-helper:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(255, 204, 77, 0.45); }
+
+/* ---------- 19. 響應式斷點 ---------- */
+@media (max-width: 1100px) {
+  .ivy-book-grid { grid-template-columns: repeat(3, 1fr); }
+  .ivy-teacher-cards { grid-template-columns: repeat(2, 1fr); }
+  .ivy-quick-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 860px) {
+  .ivy-header-inner { flex-wrap: wrap; height: auto; padding: 10px 16px; gap: 10px; }
+  .ivy-search { order: 3; flex-basis: 100%; max-width: none; }
+  .ivy-hero-grid { grid-template-columns: 1fr; }
+  .ivy-nav-inner { padding: 0 8px; }
+}
+
+@media (max-width: 640px) {
+  .ivy-book-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .ivy-quick-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ivy-teacher-cards { grid-template-columns: 1fr; }
+  .ivy-circle-btn span.ivy-circle-label { display: none; }
+  .ivy-circle-btn { flex-direction: row; }
+  .ivy-circle-btn .ivy-circle { width: 36px; height: 36px; font-size: 16px; }
+  .ivy-promo-bar { font-size: var(--ivy-fs-xs); padding-right: 40px; }
+  .ivy-float-helper { right: 12px; bottom: 12px; padding: 8px 14px; }
+  .ivy-container, .ivy-header-inner, .ivy-nav-inner { padding-left: 12px; padding-right: 12px; }
+}
+
+@media (max-width: 420px) {
+  .ivy-book-grid { grid-template-columns: 1fr 1fr; }
+  .ivy-book-title { font-size: var(--ivy-fs-sm); }
+  .ivy-quick-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- 20. 列印／無障礙輔助 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+.ivy-sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

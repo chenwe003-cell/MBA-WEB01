@@ -1,0 +1,16 @@
+# Environment & Secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+
+# Runtime Logs & Tunnel State
+logs/
+*.log
+cloudflared.log
+
+# Local Tooling / OS / Editor
+.commandcode/
+node_modules/
+.DS_Store
+*.bak
+*.bak-*
