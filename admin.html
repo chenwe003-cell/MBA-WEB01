@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
+<script>if (new URLSearchParams(location.search).get("view") === "webhook") document.documentElement.classList.add("webhook-view");</script>
 <title>知識達 MBA-Web01｜後台管理與 API 控制台</title>
 <link rel="stylesheet" href="/styles/ivy-theme.css">
 <style>
@@ -18,6 +19,11 @@
     display: grid;
     gap: 18px;
   }
+  #chatlog-panel { display: none; }
+  .webhook-view main > :not(.grid-2), .webhook-view .grid-2 > :not(#chatlog-panel) { display: none; }
+  .webhook-view .grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .webhook-view #chatlog-panel { display: block; }
+  #chatlog-panel table { min-width: 1100px; }
   .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
   @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
 
@@ -226,6 +232,42 @@
   .ai-pool-provider.google { background: var(--ivy-teal-soft); color: var(--ivy-teal-ink); }
   .ai-pool-provider.nvidia { background: #E8EDFF; color: #4A5FD0; }
 
+  /* ---------- 主題分析 ---------- */
+  .topic-insights {
+    border: 1px solid var(--ivy-border);
+    border-radius: var(--ivy-radius);
+    background: var(--ivy-bg-soft);
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+  .topic-insights-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .topic-insights-title { font-size: var(--ivy-fs-sm); font-weight: 800; color: var(--ivy-ink); }
+  .topic-insights-sub { font-size: var(--ivy-fs-xs); color: var(--ivy-muted); }
+  .topic-insights-head .sm.ghost { margin-left: auto; }
+  .topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+  .topic-card {
+    background: #fff;
+    border: 1px solid var(--ivy-border);
+    border-radius: var(--ivy-radius);
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+  }
+  .topic-card:hover { border-color: var(--ivy-teal); box-shadow: 0 2px 8px rgba(0,173,169,.12); }
+  .topic-card.active { border-color: var(--ivy-teal); box-shadow: 0 0 0 2px var(--ivy-teal-soft); }
+  .topic-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .topic-card-name { font-size: var(--ivy-fs-sm); font-weight: 700; color: var(--ivy-ink); }
+  .topic-card-count { font-family: var(--ivy-font-num); font-size: var(--ivy-fs-xs); color: var(--ivy-teal-ink); font-weight: 700; white-space: nowrap; }
+  .topic-card-bar { display: block; height: 6px; border-radius: 999px; background: var(--ivy-border); margin: 8px 0 8px; overflow: hidden; }
+  .topic-card-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--ivy-gradient); }
+  .topic-card-meta { font-size: 10px; color: var(--ivy-muted); display: grid; gap: 4px; }
+  .topic-card-q { color: var(--ivy-ink); }
+  .topic-card-books { color: var(--ivy-muted); }
+  .topic-empty { color: var(--ivy-muted); font-size: var(--ivy-fs-xs); padding: 8px 0; grid-column: 1 / -1; }
+
   /* ---------- API 測試台 ---------- */
   .test-controls { display: grid; gap: 12px; }
   .seg { display: inline-flex; border: 1px solid var(--ivy-border); border-radius: var(--ivy-radius-sm); overflow: hidden; }
@@ -357,9 +399,9 @@
         <span class="ivy-circle" aria-hidden="true">⚙️</span>
         <span class="ivy-circle-label">後台管理</span>
       </a>
-      <a class="ivy-circle-btn blue" href="/line-simulator.html">
+      <a class="ivy-circle-btn blue" href="/admin?view=webhook">
         <span class="ivy-circle" aria-hidden="true">💬</span>
-        <span class="ivy-circle-label">LINE 模擬器</span>
+        <span class="ivy-circle-label">Webhook 對話</span>
       </a>
     </div>
   </div>
@@ -520,7 +562,7 @@
     </section>
 
     <!-- LINE Webhook 學員實際聊天紀錄 -->
-    <section class="panel" aria-labelledby="chatlog-title">
+    <section class="panel" id="chatlog-panel" aria-labelledby="chatlog-title">
       <div class="panel-head">
         <h2 id="chatlog-title">💬 LINE Webhook 學員實際聊天紀錄 <span class="sub" id="chatlog-summary">載入中…</span></h2>
         <div class="input-row" style="gap:8px;flex-wrap:wrap">
@@ -529,6 +571,18 @@
         </div>
       </div>
       <div class="panel-body">
+        <!-- 📊 學員詢問主題分析 -->
+        <div class="topic-insights" id="topic-insights">
+          <div class="topic-insights-head">
+            <span class="topic-insights-title">📊 學員詢問主題分析</span>
+            <span class="topic-insights-sub" id="topic-summary-sub">載入中…</span>
+            <button type="button" id="topic-clear-filter" class="sm ghost" hidden>✕ 全部主題</button>
+          </div>
+          <div class="topic-grid" id="topic-grid">
+            <div class="topic-empty">載入中…</div>
+          </div>
+        </div>
+
         <div class="input-row" style="gap:10px;flex-wrap:wrap;align-items:center">
           <label class="field" style="flex:0 1 220px">
             <span class="label-text">來源</span>
@@ -1095,11 +1149,87 @@
     }).join('');
   }
 
-  function loadChatLogs() {
-    var source = document.getElementById('chatlog-source').value === 'all' ? 'all' : 'webhook';
-    var q = document.getElementById('chatlog-q').value.trim();
-    var params = new URLSearchParams({ source: source, limit: '50' });
+  /* ---------- 學員詢問主題分析 ---------- */
+  var topicGrid = document.getElementById('topic-grid');
+  var topicSub = document.getElementById('topic-summary-sub');
+  var topicClearBtn = document.getElementById('topic-clear-filter');
+  var activeTopic = '';
+
+  function currentSource() {
+    return document.getElementById('chatlog-source').value === 'all' ? 'all' : 'webhook';
+  }
+
+  function currentQuery() {
+    return document.getElementById('chatlog-q').value.trim();
+  }
+
+  function loadTopics() {
+    var params = new URLSearchParams({ source: currentSource() });
+    var q = currentQuery();
     if (q) params.set('q', q);
+    return timedFetch('/api/admin/chat-topics?' + params.toString(), { method: 'GET', headers: { Accept: 'application/json' } }, 8000)
+      .then(function (res) {
+        if (res.ok && res.data && res.data.ok !== false) {
+          renderTopics(res.data);
+        } else {
+          topicSub.textContent = '讀取失敗';
+          topicGrid.innerHTML = '<div class="topic-empty">' + esc((res.data && res.data.error) || res.error || ('HTTP ' + res.status)) + '</div>';
+        }
+      })
+      .catch(function (err) {
+        topicSub.textContent = '連線錯誤';
+        topicGrid.innerHTML = '<div class="topic-empty">' + esc(String(err && err.message || err)) + '</div>';
+      });
+  }
+
+  function renderTopics(data) {
+    var topics = Array.isArray(data.topics) ? data.topics : [];
+    topicSub.textContent = '依目前篩選共 ' + (data.total != null ? data.total : 0) + ' 筆對話';
+    if (!topics.length) {
+      topicGrid.innerHTML = '<div class="topic-empty">尚無資料</div>';
+      return;
+    }
+    topicGrid.innerHTML = topics.map(function (t) {
+      t = t || {};
+      var name = String(t.topic || '未分類');
+      var count = Number(t.count) || 0;
+      var percent = Number(t.percent) || 0;
+      var questions = Array.isArray(t.topQuestions) ? t.topQuestions.slice(0, 2) : [];
+      var books = Array.isArray(t.topBooks) ? t.topBooks.slice(0, 3) : [];
+      var isActive = activeTopic === name;
+      var meta = '';
+      questions.forEach(function (q) {
+        meta += '<span class="topic-card-q">「' + esc(String(q)) + '」</span>';
+      });
+      if (books.length) {
+        meta += '<span class="topic-card-books">熱門書：' + esc(books.join('、')) + '</span>';
+      }
+      return '<button type="button" class="topic-card' + (isActive ? ' active' : '') + '" data-topic="' + esc(name) + '">' +
+        '<span class="topic-card-head">' +
+          '<span class="topic-card-name">' + esc(name) + '</span>' +
+          '<span class="topic-card-count">' + count + ' 次・' + percent + '%</span>' +
+        '</span>' +
+        '<span class="topic-card-bar"><span style="width:' + Math.max(0, Math.min(100, percent)) + '%"></span></span>' +
+        '<span class="topic-card-meta">' + meta + '</span>' +
+        '</button>';
+    }).join('');
+
+    topicGrid.querySelectorAll('.topic-card').forEach(function (card) {
+      card.addEventListener('click', function () {
+        var topic = card.getAttribute('data-topic');
+        activeTopic = activeTopic === topic ? '' : topic;
+        topicClearBtn.hidden = !activeTopic;
+        renderTopics(data); // 重繪 active 狀態
+        loadChatLogs();
+      });
+    });
+  }
+
+  function loadChatLogs() {
+    var params = new URLSearchParams({ source: currentSource(), limit: '50' });
+    var q = currentQuery();
+    if (q) params.set('q', q);
+    if (activeTopic) params.set('topic', activeTopic);
     return timedFetch('/api/admin/chat-logs?' + params.toString(), { method: 'GET', headers: { Accept: 'application/json' } }, 8000)
       .then(function (res) {
         if (res.ok && res.data && res.data.ok !== false) {
@@ -1118,7 +1248,7 @@
   function scheduleChatlogAuto() {
     if (chatlogTimer) { clearInterval(chatlogTimer); chatlogTimer = null; }
     if (document.getElementById('chatlog-auto').checked) {
-      chatlogTimer = setInterval(loadChatLogs, 10000);
+      chatlogTimer = setInterval(function () { loadTopics(); loadChatLogs(); }, 10000);
     }
   }
 
@@ -1487,14 +1617,37 @@
       nvidiaKeyInput.value = '';
     });
 
-    document.getElementById('chatlog-refresh').addEventListener('click', loadChatLogs);
-    document.getElementById('chatlog-clear').addEventListener('click', function () {
-      if (window.confirm('確定要清空所有聊天紀錄嗎？')) clearChatLogs();
+    document.getElementById('chatlog-refresh').addEventListener('click', function () {
+      loadTopics();
+      loadChatLogs();
     });
-    document.getElementById('chatlog-source').addEventListener('change', loadChatLogs);
+    document.getElementById('chatlog-clear').addEventListener('click', function () {
+      if (window.confirm('確定要清空所有聊天紀錄嗎？')) {
+        clearChatLogs();
+        activeTopic = '';
+        topicClearBtn.hidden = true;
+        loadTopics();
+      }
+    });
+    document.getElementById('topic-clear-filter').addEventListener('click', function () {
+      activeTopic = '';
+      topicClearBtn.hidden = true;
+      loadTopics();
+      loadChatLogs();
+    });
+    document.getElementById('chatlog-source').addEventListener('change', function () {
+      activeTopic = '';
+      topicClearBtn.hidden = true;
+      loadTopics();
+      loadChatLogs();
+    });
     document.getElementById('chatlog-auto').addEventListener('change', scheduleChatlogAuto);
     document.getElementById('chatlog-q').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); loadChatLogs(); }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        loadTopics();
+        loadChatLogs();
+      }
     });
 
     document.querySelectorAll('#endpoint-seg button').forEach(function (b) {
@@ -1549,6 +1702,7 @@
 
     pingAll();
     loadAdminStatus();
+    loadTopics();
     loadChatLogs();
     loadTeachers();
     scheduleHealth();

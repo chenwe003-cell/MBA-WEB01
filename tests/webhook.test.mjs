@@ -1349,3 +1349,87 @@ test('聊天紀錄：模擬器來源僅在 source=all 查詢中顯示', async (t
   assert.equal(allLogs.logs.length, 1);
   assert.equal(allLogs.logs[0].source, 'simulate');
 });
+
+async function seedChatTopicFixtures(base) {
+  const clearRes = await postJson(base, '/api/admin/chat-logs/clear', {});
+  assert.equal(clearRes.status, 200);
+
+  const questions = [
+    { text: '不動產經紀人考試有哪些考科？' },
+    { text: '高普考行政學該如何準備？' },
+    { text: 'teacher=高維奇', eventType: 'postback', postbackData: 'teacher=高維奇' },
+    { text: '嗨，今天天氣真好。' },
+  ];
+  for (const [index, question] of questions.entries()) {
+    const res = await postJson(base, '/api/line/simulate', {
+      ...question,
+      userId: `U-topic-insights-${index}`,
+    });
+    assert.equal(res.status, 200);
+  }
+  return questions;
+}
+
+test('主題分析：依不同提問分類並彙整數量、比例與熱門問題', async (t) => {
+  const { base, close } = await startServer({ enableLoadingAnimation: false });
+  t.after(close);
+
+  const questions = await seedChatTopicFixtures(base);
+  const res = await fetch(`${base}/api/admin/chat-topics?source=simulate`);
+  assert.equal(res.status, 200);
+  const summary = await res.json();
+  assert.equal(summary.total, 4);
+  assert.deepEqual(
+    summary.topics.map(({ topic, count, percent }) => ({ topic, count, percent })),
+    [
+      { topic: '高普考・行政與政治', count: 1, percent: 25 },
+      { topic: '不動產與地政證照', count: 1, percent: 25 },
+      { topic: '依老師找書', count: 1, percent: 25 },
+      { topic: '備考方法與閒聊諮詢', count: 1, percent: 25 },
+    ],
+  );
+  const topQuestions = Object.fromEntries(
+    summary.topics.map(({ topic, topQuestions: items }) => [topic, items]),
+  );
+  assert.deepEqual(topQuestions, {
+    '高普考・行政與政治': [questions[1].text],
+    '不動產與地政證照': [questions[0].text],
+    '依老師找書': [questions[2].text],
+    '備考方法與閒聊諮詢': [questions[3].text],
+  });
+});
+
+test('聊天紀錄：依 topic 篩選且仍附帶主題摘要', async (t) => {
+  const { base, close } = await startServer({ enableLoadingAnimation: false });
+  t.after(close);
+
+  const questions = await seedChatTopicFixtures(base);
+  const topic = '依老師找書';
+  const res = await fetch(
+    `${base}/api/admin/chat-logs?source=simulate&topic=${encodeURIComponent(topic)}`,
+  );
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.total, 1);
+  assert.equal(body.logs.length, 1);
+  assert.equal(body.logs[0].topic, topic);
+  assert.equal(body.logs[0].userText, questions[2].text);
+  assert.ok(body.logs.every((log) => log.topic === topic));
+
+  assert.ok(body.topicSummary);
+  assert.equal(body.topicSummary.total, 4);
+  assert.equal(body.topicSummary.topics.length, 4);
+  assert.deepEqual(
+    body.topicSummary.topics.map(({ topic: summaryTopic, count, percent }) => ({
+      topic: summaryTopic,
+      count,
+      percent,
+    })),
+    [
+      { topic: '高普考・行政與政治', count: 1, percent: 25 },
+      { topic: '不動產與地政證照', count: 1, percent: 25 },
+      { topic: '依老師找書', count: 1, percent: 25 },
+      { topic: '備考方法與閒聊諮詢', count: 1, percent: 25 },
+    ],
+  );
+});

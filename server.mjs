@@ -360,6 +360,7 @@ export function createAppServer(customConfig = {}) {
         || pathname === '/api/admin/config'
         || pathname === '/api/admin/chat-logs'
         || pathname === '/api/admin/chat-logs/clear'
+        || pathname === '/api/admin/chat-topics'
       ) {
         if (!isLoopback(req)) {
           return sendJson(res, 403, { ok: false, error: 'Forbidden: loopback only' });
@@ -373,14 +374,34 @@ export function createAppServer(customConfig = {}) {
           }
           const source = url.searchParams.get('source') || 'webhook';
           const q = url.searchParams.get('q') || '';
+          const topic = url.searchParams.get('topic') || '';
           const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 50, 1), 200);
           try {
-            const result = await mod.getChatLogs({ source, q, limit });
+            const result = await mod.getChatLogs({ source, q, topic, limit });
             const logs = Array.isArray(result) ? result : (Array.isArray(result?.logs) ? result.logs : []);
             const total = typeof result?.total === 'number' ? result.total : logs.length;
-            return sendJson(res, 200, { ok: true, total, logs }, headOnly);
+            const topicSummary = typeof mod.getChatTopicSummary === 'function'
+              ? mod.getChatTopicSummary({ source, q })
+              : null;
+            return sendJson(res, 200, { ok: true, total, logs, topicSummary }, headOnly);
           } catch {
             return sendJson(res, 500, { ok: false, error: '無法讀取聊天紀錄' });
+          }
+        }
+
+        // ---- 學員詢問主題分析 ----
+        if (isGet && pathname === '/api/admin/chat-topics') {
+          const mod = await loadChatLogModule();
+          if (!mod || typeof mod.getChatTopicSummary !== 'function') {
+            return sendJson(res, 200, { ok: true, total: 0, topics: [] }, headOnly);
+          }
+          const source = url.searchParams.get('source') || 'webhook';
+          const q = url.searchParams.get('q') || '';
+          try {
+            const summary = await mod.getChatTopicSummary({ source, q });
+            return sendJson(res, 200, { ok: true, ...summary }, headOnly);
+          } catch {
+            return sendJson(res, 500, { ok: false, error: '無法彙整主題分析' });
           }
         }
 

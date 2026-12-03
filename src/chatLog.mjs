@@ -8,6 +8,7 @@
  *   - NODE_TEST_CONTEXT 或 opts.persist === false 時只存記憶體，不汙染正式 log
  *
  * 契約：logs/webhook-chat.jsonl，啟動載入最新 200 筆，檔案超過 1000 行自動裁剪。
+ * 每筆紀錄自動分類主題（classifyChatTopic），並提供主題統計摘要（getChatTopicSummary）。
  */
 
 import {
@@ -21,6 +22,7 @@ import {
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { getTeacherDirectory } from './bookSearch.mjs';
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_LOG_PATH = path.join(PROJECT_ROOT, 'logs', 'webhook-chat.jsonl');
@@ -89,6 +91,144 @@ export function maskUserId(uid) {
   return `${value.slice(0, 4)}...${value.slice(-4)}`;
 }
 
+/* ------------------------------------------------------------------ *
+ * 主題分類
+ * ------------------------------------------------------------------ */
+
+const TOPIC_EXAM = '高普考・行政與政治';
+const TOPIC_REAL_ESTATE = '不動產與地政證照';
+const TOPIC_LAW = '民法與法科基礎';
+const TOPIC_TEACHER = '依老師找書';
+const TOPIC_PRICE = '購書價格與預算';
+const TOPIC_STUDY = '備考方法與閒聊諮詢';
+const TOPIC_MENU = '加入好友與選單互動';
+const TOPIC_OTHER = '其他諮詢';
+
+/** 固定分類順序（同時作為摘要排序的 tie-breaker） */
+export const CHAT_TOPICS = Object.freeze([
+  TOPIC_EXAM,
+  TOPIC_REAL_ESTATE,
+  TOPIC_LAW,
+  TOPIC_TEACHER,
+  TOPIC_PRICE,
+  TOPIC_STUDY,
+  TOPIC_MENU,
+  TOPIC_OTHER,
+]);
+
+const EXAM_KEYWORDS = [
+  '高普考', '高考', '普考', '初考', '地方特考', '司法特考', '警察特考', '鐵路特考',
+  '公職', '國考', '公務員', '行政法', '行政學', '公共政策', '政治學', '憲法',
+  '比較政府', '國際關係', '公共管理', '人事行政', '一般行政', '民政', '戶政',
+  '教育行政', '財稅行政', '法制', '廉政', '考銓', '行政訴訟', '申論題',
+];
+
+const REAL_ESTATE_KEYWORDS = [
+  '不動產', '經紀人', '地政士', '地政', '土地法', '土地稅', '土地登記', '土地估價',
+  '不動產估價', '租賃', '公寓大廈', '祭祀公業', '市地重劃', '區段徵收', '地籍',
+];
+
+const LAW_KEYWORDS = [
+  '民法', '刑法', '民事訴訟', '刑事訴訟', '法學緒論', '法學大意', '票據法', '公司法',
+  '保險法', '強制執行', '債編', '物權', '親屬', '繼承', '商事法', '法律', '法科',
+];
+
+const PRICE_KEYWORDS = [
+  '多少錢', '價錢', '價格', '預算', '便宜', '折扣', '優惠', '會員價', '定價', '特價',
+  '划算', '省錢', '費用', '售價', '報價', '買書', '購書', '想買', '購買', '學生價', '貴',
+];
+
+const STUDY_KEYWORDS = [
+  '怎麼準備', '如何準備', '讀書計畫', '讀書方法', '考試技巧', '時間分配', '推薦',
+  '建議', '心得', '上榜', '複習', '衝刺', '一個月', '三個月', '半年', '適合',
+  '非本科', '在職', '邊工作', '沒基礎', '第一次考', '方向', '安排', '規劃',
+  '你好', '您好', '嗨', '哈囉', '謝謝', '感謝', '請問', '想考', '目標', '迷惘',
+  '焦慮', '壓力', '動力', '效率', '記憶', '筆記', '準備',
+];
+
+const MENU_KEYWORDS = new Set([
+  '老師列表', '老师列表', '名單', '名单', '選單', '选单', 'menu', 'help',
+  '說明', '说明', '?', '開始', '开始', '使用說明', '功能',
+]);
+
+function normalizeText(value) {
+  return String(value ?? '')
+    .normalize('NFKC')
+    .replace(/[\s\u3000]+/gu, '')
+    .toLowerCase();
+}
+
+const TEACHER_NAMES = Object.freeze(
+  getTeacherDirectory()
+    .map((teacher) => normalizeText(teacher.name))
+    .filter(Boolean),
+);
+
+function includesAny(haystack, keywords) {
+  return keywords.some((keyword) => haystack.includes(keyword));
+}
+
+/**
+ * 自動分類單筆對話主題。
+ * 綜合 userText、eventType、bookTitles、route、usedTools。
+ * @param {object} entry
+ * @returns {string} CHAT_TOPICS 之一
+ */
+export function classifyChatTopic(entry = {}) {
+  const record = entry && typeof entry === 'object' ? entry : {};
+  const eventType = String(record.eventType ?? '').toLowerCase();
+  const rawText = record.userText ?? record.text ?? '';
+  const text = normalizeText(rawText);
+  const route = String(record.route ?? '').toLowerCase();
+  const tools = Array.isArray(record.usedTools) ? record.usedTools.map(String) : [];
+  const rawBooks = Array.isArray(record.bookTitles)
+    ? record.bookTitles
+    : (Array.isArray(record.recommendedBooks) ? record.recommendedBooks : []);
+
+  // 加入好友 / 選單互動（postback 若帶 teacher= 仍視為找老師）
+  if (eventType === 'follow') return TOPIC_MENU;
+  if (eventType === 'postback') {
+    return /teacher=/iu.test(String(rawText)) ? TOPIC_TEACHER : TOPIC_MENU;
+  }
+  if (!text) return route === 'fast-path' ? TOPIC_MENU : TOPIC_OTHER;
+  if (MENU_KEYWORDS.has(text)) return TOPIC_MENU;
+
+  // 價格與預算（使用者明確問錢）
+  if (includesAny(text, PRICE_KEYWORDS) || /\d+元|\d+塊|\d+nt/iu.test(text)) {
+    return TOPIC_PRICE;
+  }
+
+  // 學科主題：以使用者提問為優先，提問沒有線索時才看最相關的前 3 本書
+  if (includesAny(text, REAL_ESTATE_KEYWORDS)) return TOPIC_REAL_ESTATE;
+  if (includesAny(text, LAW_KEYWORDS)) return TOPIC_LAW;
+  if (includesAny(text, EXAM_KEYWORDS)) return TOPIC_EXAM;
+
+  const topBookText = normalizeText(rawBooks.slice(0, 3).join(' '));
+  if (includesAny(topBookText, REAL_ESTATE_KEYWORDS)) return TOPIC_REAL_ESTATE;
+  if (includesAny(topBookText, LAW_KEYWORDS)) return TOPIC_LAW;
+  if (includesAny(topBookText, EXAM_KEYWORDS)) return TOPIC_EXAM;
+
+  // 依老師找書
+  if (
+    tools.includes('list_teachers')
+    || text.includes('老師') || text.includes('老师')
+    || TEACHER_NAMES.some((name) => name && text.includes(name))
+  ) {
+    return TOPIC_TEACHER;
+  }
+
+  // 備考方法與閒聊
+  if (includesAny(text, STUDY_KEYWORDS)) return TOPIC_STUDY;
+
+  return TOPIC_OTHER;
+}
+
+/** 舊紀錄沒有 topic 時動態補算 */
+function ensureTopic(log) {
+  if (log && CHAT_TOPICS.includes(log.topic)) return log.topic;
+  return classifyChatTopic(log || {});
+}
+
 /** 只保留白名單欄位並正規化，確保不會夾帶 token / secret */
 function sanitizeEntry(entry) {
   const source = entry && entry.source === 'simulate' ? 'simulate' : 'webhook';
@@ -109,6 +249,7 @@ function sanitizeEntry(entry) {
     userIdMasked: maskUserId(entry?.userIdMasked ?? entry?.userId ?? ''),
     // 相容 lineHandler 的 userText 與 server 模擬器的 text
     userText: clip(entry?.userText ?? entry?.text, TEXT_LIMIT),
+    topic: CHAT_TOPICS.includes(entry?.topic) ? entry.topic : classifyChatTopic(entry),
     route: clip(entry?.route, 32),
     mode: clip(entry?.mode, 32),
     modelUsed: clip(entry?.modelUsed, 120),
@@ -207,19 +348,20 @@ export function recordChatLog(entry, options = {}) {
   return record;
 }
 
-/**
- * 查詢記憶體中的紀錄（新到舊）。
- * @param {{ source?: 'webhook'|'simulate', q?: string, limit?: number }} [options]
- * @returns {object[]}
- */
-export function getChatLogs(options = {}) {
+/** 依 source / q / topic 過濾，回傳由舊到新的紀錄 */
+function filterLogs(options) {
   const opts = options && typeof options === 'object' ? options : {};
   const source = String(opts.source ?? '').trim();
   const needle = String(opts.q ?? '').trim().toLowerCase();
+  const topic = String(opts.topic ?? '').trim();
 
   let items = memoryLogs;
   if (source === 'webhook' || source === 'simulate') {
     items = items.filter((log) => log.source === source);
+  }
+
+  if (topic) {
+    items = items.filter((log) => ensureTopic(log) === topic);
   }
 
   if (needle) {
@@ -230,16 +372,94 @@ export function getChatLogs(options = {}) {
       log.route,
       log.mode,
       log.eventType,
+      ensureTopic(log),
       ...log.bookTitles,
     ].join(' ').toLowerCase().includes(needle));
   }
 
+  return items;
+}
+
+/**
+ * 查詢記憶體中的紀錄（新到舊）。
+ * @param {{ source?: 'webhook'|'simulate', q?: string, topic?: string, limit?: number }} [options]
+ * @returns {object[]}
+ */
+export function getChatLogs(options = {}) {
+  const opts = options && typeof options === 'object' ? options : {};
   const requested = Number(opts.limit);
   const limit = Number.isFinite(requested) && requested > 0
     ? Math.min(MAX_QUERY_LIMIT, Math.floor(requested))
     : DEFAULT_QUERY_LIMIT;
 
-  return items.slice(-limit).reverse();
+  return filterLogs(opts)
+    .slice(-limit)
+    .reverse()
+    .map((log) => (CHAT_TOPICS.includes(log.topic) ? log : { ...log, topic: ensureTopic(log) }));
+}
+
+/**
+ * 主題統計摘要（供後台「學員詢問主題」區塊）。
+ * @param {{ source?: 'webhook'|'simulate', q?: string }} [options]
+ * @returns {{ total: number, topics: Array<{ topic: string, count: number, percent: number,
+ *   topQuestions: string[], topBooks: string[], lastAskedAt: string|null }> }}
+ */
+export function getChatTopicSummary(options = {}) {
+  const items = filterLogs(options);
+  const total = items.length;
+
+  const buckets = new Map(CHAT_TOPICS.map((topic) => [topic, []]));
+  for (const log of items) {
+    const topic = ensureTopic(log);
+    if (!buckets.has(topic)) buckets.set(topic, []);
+    buckets.get(topic).push(log);
+  }
+
+  const topics = [...buckets.entries()]
+    .filter(([, logs]) => logs.length > 0)
+    .map(([topic, logs]) => {
+      const count = logs.length;
+
+      // 最新最多 2 則不重複提問
+      const topQuestions = [];
+      const seenQuestions = new Set();
+      for (let i = logs.length - 1; i >= 0 && topQuestions.length < 2; i -= 1) {
+        const question = String(logs[i].userText ?? '').trim();
+        if (!question || seenQuestions.has(question)) continue;
+        seenQuestions.add(question);
+        topQuestions.push(question);
+      }
+
+      // 最多 3 本最常出現的書
+      const bookCounts = new Map();
+      for (const log of logs) {
+        for (const title of log.bookTitles || []) {
+          if (!title) continue;
+          bookCounts.set(title, (bookCounts.get(title) || 0) + 1);
+        }
+      }
+      const topBooks = [...bookCounts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([title]) => title);
+
+      let lastAskedAt = null;
+      for (const log of logs) {
+        if (log.ts && (lastAskedAt === null || log.ts > lastAskedAt)) lastAskedAt = log.ts;
+      }
+
+      return {
+        topic,
+        count,
+        percent: total ? Number(((count / total) * 100).toFixed(1)) : 0,
+        topQuestions,
+        topBooks,
+        lastAskedAt,
+      };
+    })
+    .sort((a, b) => b.count - a.count);
+
+  return { total, topics };
 }
 
 /**
@@ -269,6 +489,9 @@ export function clearChatLogs(options = {}) {
 export default {
   recordChatLog,
   getChatLogs,
+  getChatTopicSummary,
   clearChatLogs,
   maskUserId,
+  classifyChatTopic,
+  CHAT_TOPICS,
 };

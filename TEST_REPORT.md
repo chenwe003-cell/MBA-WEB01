@@ -1,6 +1,6 @@
 # TEST_REPORT.md — MBA-Web01 自動化測試報告
 
-> 測試執行者：t15 (QA-Junie)，Wave 2 AI Concierge、跨雲備援與聊天紀錄 QA
+> 測試執行者：t15 (QA-Junie)，Wave 2 AI Concierge、跨雲備援、聊天紀錄與主題分析 QA
 > 測試檔案：`tests/webhook.test.mjs`
 > 執行環境：Node.js v26+，零外部套件（`node:test` + `node:assert/strict`）
 > 日期：2026-12-03
@@ -11,15 +11,15 @@
 npm test        # 實際執行：node --test tests/*.test.mjs
 ```
 
-## 結果摘要（Wave 2 AI Concierge／跨雲模型備援／聊天紀錄 QA）
+## 結果摘要（Wave 2 AI Concierge／跨雲模型備援／聊天紀錄與主題分析 QA）
 
 | 項目 | 數值 |
 | :--- | :--- |
-| 測試總數 | 46 |
-| 通過 | 46 |
+| 測試總數 | 48 |
+| 通過 | 48 |
 | 失敗 | 0 |
 | 略過／取消 | 0 |
-| 耗時 | 1,928.696 ms（duration_ms 1928.695737） |
+| 耗時 | 4,826.361 ms（duration_ms 4826.361195） |
 | 結論 | **PASS — 全部測試通過** |
 
 前一輪（Stage 3）：29/29 通過，5,551.382 ms。
@@ -38,7 +38,7 @@ npm test        # 實際執行：node --test tests/*.test.mjs
 
 > F-06（Reply API 無逾時）由 t6 於 `src/lineHandler.mjs` 以 `AbortSignal.timeout(LINE_REPLY_TIMEOUT_MS)` 修復；Stage 3 與本輪測試均確認整合無迴歸。
 
-## 測試項目明細（46 項）
+## 測試項目明細（48 項）
 
 ### 1. HMAC-SHA256 簽章驗證（5 項）
 - 正確簽章 + 空 events → `200`，`handled:0`、`replies:[]`
@@ -109,9 +109,13 @@ npm test        # 實際執行：node --test tests/*.test.mjs
 - 有效簽章 webhook 訊息會建立 `source=webhook` 紀錄；驗證 `userIdMasked`、`route`、`replyPreview`、`latencyMs`，且 JSON 不含明文 user ID、channel secret、channel access token 或 reply token
 - `POST /api/admin/chat-logs/clear` 清除紀錄後查詢為空；模擬器訊息記為 `source=simulate`，`source=webhook` 不混入，而 `source=all` 包含該紀錄
 
+### 12. Topic Insights 主題分析（2 項，本輪新增）
+- 以不動產、高普考、老師查詢 postback 與閒聊提問建立四種主題紀錄；`GET /api/admin/chat-topics?source=simulate` 驗證 `total=4`、各主題 `count=1`／`percent=25`，及每類 `topQuestions`
+- `GET /api/admin/chat-logs?source=simulate&topic=...` 僅回傳指定主題對話，並驗證同時附帶包含四筆紀錄之 `topicSummary`
+
 ## 備註
 - 測試以 ephemeral port（`listen(0)`）啟動 `createAppServer`，每個測試獨立 server instance 並於結束時關閉。
 - 簽章測試使用 `computeLineSignature` 對原始字串計算 HMAC-SHA256 Base64，與 server 端 raw body 驗證一致。
-- 本輪執行 `npm test`：46 項通過、0 失敗／略過／取消，exit code `0`，總耗時 `1928.695737 ms`。
+- 本輪執行 `npm test`：48 項通過、0 失敗／略過／取消，exit code `0`，總耗時 `4826.361195 ms`。
 - AI/LINE 網路呼叫全由 mock `fetchImpl` 處理，未發出真實外部請求。
 - 管理設定遮罩測試會暫時更新 `.env`，並在測試結束時還原原始內容；模型池、Gemini、NVIDIA 與 LINE 請求均由 mock `fetchImpl` 處理，未發出真實外部請求。本輪僅修改 `tests/webhook.test.mjs` 與本報告，未修改應用程式原始碼。
